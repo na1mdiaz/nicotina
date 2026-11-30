@@ -30,14 +30,16 @@ namespace
     juce::File cogollosDir() { return musicDir().getChildFile ("samples"); }     // los trozos que arrastras a FL
 
    #if JUCE_WINDOWS
-    juce::File ytdlpFile() { return binDir().getChildFile ("yt-dlp.exe"); }
+    juce::File ytdlpFile() { return binDir().getChildFile ("ytdlp").getChildFile ("yt-dlp.exe"); }
+    juce::File oldYtdlp()  { return binDir().getChildFile ("yt-dlp.exe"); }
     juce::File denoFile()  { return binDir().getChildFile ("deno.exe"); }
-    const char* kYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
+    const char* kYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_win.zip";   // versión "desempaquetada": arranca al instante
     const char* kDenoUrl  = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
    #else
-    juce::File ytdlpFile() { return binDir().getChildFile ("yt-dlp"); }
+    juce::File ytdlpFile() { return binDir().getChildFile ("ytdlp").getChildFile ("yt-dlp_macos"); }
+    juce::File oldYtdlp()  { return binDir().getChildFile ("yt-dlp"); }
     juce::File denoFile()  { return binDir().getChildFile ("deno"); }
-    const char* kYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos";
+    const char* kYtdlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos.zip";
     #if defined (__aarch64__) || defined (__arm64__)
      const char* kDenoUrl = "https://github.com/denoland/deno/releases/latest/download/deno-aarch64-apple-darwin.zip";
     #else
@@ -54,7 +56,7 @@ namespace
         return {};
     }
 
-    bool engineReady() { return ytdlpFile().getSize() > 1000000 && denoFile().getSize() > 1000000; }
+    bool engineReady() { return ytdlpFile().getSize() > 1000000 && ytdlpFile().getSiblingFile ("_internal").isDirectory() && denoFile().getSize() > 1000000; }
 
     juce::var obj (std::initializer_list<std::pair<const char*, juce::var>> kv)
     {
@@ -271,13 +273,9 @@ public:
     {
         worker.add ([this]
         {
-            if (! engineReady()) { if (! doInstall()) { status ("idle", 0, {}); return; } }
-            status ("update", -1, "ACTUALIZANDO EL MOTOR…");
-            juce::String last;
-            const int code = runTool ({ ytdlpFile().getFullPathName(), "-U" }, [&] (const juce::String& l) { if (l.trim().isNotEmpty()) last = l.trim(); }, 180000);
+            const bool ok = installYtdlp ("ACTUALIZANDO EL MOTOR") && doInstall();
             status ("idle", 0, {});
-            toast (code == 0 ? (last.containsIgnoreCase ("up to date") ? "EL MOTOR YA ESTABA AL DÍA" : "MOTOR ACTUALIZADO 🌿")
-                             : "NO SE PUDO ACTUALIZAR: " + last.toUpperCase().substring (0, 90));
+            toast (ok ? "MOTOR ACTUALIZADO 🌿" : "NO SE PUDO ACTUALIZAR: MIRA TU INTERNET");
         });
     }
 
@@ -299,28 +297,43 @@ public:
             if (! engineReady() && ! doInstall()) { status ("idle", 0, {}); return; }
 
             boteDir().createDirectory();
-            status ("grind", 0, "CONECTANDO…");
+            status ("grind", -1, "CONECTANDO CON YOUTUBE…");
             juce::String doneLine, lastErr;
+            const auto t0 = juce::Time::getMillisecondCounterHiRes();
+            juce::String log; int lastLoggedPct = -10;
+            auto note = [&] (const juce::String& l) { log << juce::String ((juce::Time::getMillisecondCounterHiRes() - t0) / 1000.0, 1) << "s  " << l << "\n"; };
+            note ("link: " + url);
             const juce::StringArray args {
                 ytdlpFile().getFullPathName(),
-                "--no-playlist", "--no-mtime", "--no-warnings", "--encoding", "utf-8",
+                "--no-playlist", "--no-mtime", "--encoding", "utf-8", "--concurrent-fragments", "4",
                 "--js-runtimes", "deno:" + denoFile().getFullPathName(),
                 "-f", "bestaudio[ext=m4a]/bestaudio[acodec^=mp4a]/bestaudio/best",
                 "-o", boteDir().getFullPathName() + juce::File::getSeparatorString() + "%(extractor)s-%(id)s.%(ext)s",
-                "--newline", "--progress", "--progress-template", "download:[GRIND]%(progress._percent_str)s",
+                "--newline", "--progress", "--progress-template", "download:[GRIND]%(progress._percent_str)s|%(progress._speed_str)s",
                 "--print", "after_move:[DONE]%(id)s|%(duration)s|%(filepath)s|%(title)s",
                 url };
             const int code = runTool (args, [&] (const juce::String& line)
             {
                 if (line.contains ("[GRIND]"))
                 {
-                    const auto pct = line.fromFirstOccurrenceOf ("[GRIND]", false, false).retainCharacters ("0123456789.").getDoubleValue();
-                    status ("grind", juce::jlimit (0.0, 100.0, pct), "DESCARGANDO " + juce::String ((int) pct) + "%");
+                    const auto body = line.fromFirstOccurrenceOf ("[GRIND]", false, false);
+                    const auto pct = body.upToFirstOccurrenceOf ("|", false, false).retainCharacters ("0123456789.").getDoubleValue();
+                    const auto speed = body.fromFirstOccurrenceOf ("|", false, false).trim().replace ("MiB/s", " MB/s").replace ("KiB/s", " KB/s");
+                    status ("grind", juce::jlimit (0.0, 100.0, pct), "DESCARGANDO " + juce::String ((int) pct) + "%" + (speed.containsAnyOf ("0123456789") ? " · " + speed : juce::String()));
+                    if ((int) pct >= lastLoggedPct + 10) { lastLoggedPct = (int) pct; note (body); }
                 }
-                else if (line.contains ("[DONE]")) doneLine = line.fromFirstOccurrenceOf ("[DONE]", false, false);
-                else if (line.startsWith ("ERROR")) lastErr = line;
+                else
+                {
+                    if (line.contains ("[DONE]")) doneLine = line.fromFirstOccurrenceOf ("[DONE]", false, false);
+                    else if (line.startsWith ("ERROR")) lastErr = line;
+                    if (line.trim().isNotEmpty()) note (line.trim());
+                    if (line.contains ("[youtube]") && line.containsIgnoreCase ("Downloading")) status ("grind", -1, "PREPARANDO…");
+                }
             }, 15 * 60 * 1000);
 
+            note ("fin (código " + juce::String (code) + ")");
+            musicDir().createDirectory();
+            musicDir().getChildFile ("registro.txt").replaceWithText (log);
             if (code != 0 || doneLine.isEmpty())
             {
                 status ("idle", 0, {});
@@ -537,14 +550,28 @@ private:
         return tmp.moveFileTo (dest);
     }
 
+    bool installYtdlp (const juce::String& label)
+    {
+        binDir().createDirectory();
+        auto zip = binDir().getChildFile ("ytdlp.zip");
+        if (! fetch (kYtdlpUrl, zip, label)) { toast ("NO PUDE BAJAR EL MOTOR (yt-dlp). MIRA TU INTERNET"); return false; }
+        status ("install", -1, "DESCOMPRIMIENDO…");
+        auto dir = binDir().getChildFile ("ytdlp");
+        dir.deleteRecursively();
+        dir.createDirectory();
+        { juce::ZipFile zf (zip); zf.uncompressTo (dir, true); }
+        zip.deleteFile();
+        ytdlpFile().setExecutePermission (true);
+        if (ytdlpFile().getSize() < 1000000) { toast ("NO PUDE DESCOMPRIMIR EL MOTOR"); return false; }
+        return true;
+    }
+
     bool doInstall()
     {
         binDir().createDirectory();
-        if (ytdlpFile().getSize() < 1000000)
-        {
-            if (! fetch (kYtdlpUrl, ytdlpFile(), "INSTALANDO EL MOTOR (1/2)")) { toast ("NO PUDE BAJAR EL MOTOR (yt-dlp). MIRA TU INTERNET"); return false; }
-            ytdlpFile().setExecutePermission (true);
-        }
+        oldYtdlp().deleteFile();   // la versión antigua (lenta al arrancar)
+        if (ytdlpFile().getSize() < 1000000 || ! ytdlpFile().getSiblingFile ("_internal").isDirectory())
+            if (! installYtdlp ("INSTALANDO EL MOTOR (1/2)")) return false;
         if (denoFile().getSize() < 1000000)
         {
             auto zip = binDir().getChildFile ("deno.zip");
@@ -634,7 +661,9 @@ private:
 
     void loadTrack (juce::var entry, bool fromDisk)
     {
+        const auto tLoad = juce::Time::getMillisecondCounterHiRes();
         const juce::File f (entry["file"].toString());
+        musicDir().createDirectory();
         status ("analyse", -1, fromDisk ? "YA LO TENÍAS, CARGANDO…" : "SACANDO BPM Y TONO…");
         juce::AudioBuffer<float> b; double sr = 0;
         if (! decode (f, b, sr) || b.getNumSamples() < 1000)
@@ -643,6 +672,7 @@ private:
             toast ("NO PUEDO ABRIR ESE AUDIO (" + f.getFileExtension().toUpperCase() + ")");
             return;
         }
+        const auto tDecoded = juce::Time::getMillisecondCounterHiRes();
         const int n = b.getNumSamples();
         std::vector<const float*> ch { b.getReadPointer (0), b.getReadPointer (1) };
         // si ya estaba analizado, no repetir
@@ -653,7 +683,9 @@ private:
             a.keyPc = entry.getProperty ("keyPc", -1); a.minor = entry.getProperty ("minor", false); a.keyConf = entry.getProperty ("keyConf", 0.8);
         }
         else a = grinder::analyse (ch, n, sr);
-        const auto pk = grinder::peaks (ch, n, 900);
+        const auto pk = grinder::peaks (ch, n, 700);
+        musicDir().getChildFile ("registro.txt").appendText ("abrir audio: " + juce::String ((tDecoded - tLoad) / 1000.0, 2) + "s · analizar: "
+            + juce::String ((juce::Time::getMillisecondCounterHiRes() - tDecoded) / 1000.0, 2) + "s\n");
 
         auto meta = entry.clone();
         if (auto* o = meta.getDynamicObject())
