@@ -1,0 +1,39 @@
+PEPELUS GRINDER 🌿 — VST3 / AU (uso personal)
+=============================================
+
+WINDOWS (FL Studio)
+1. Copia la carpeta "PEPELUS GRINDER.vst3" en:
+   C:\Program Files\Common Files\VST3\
+2. FL Studio: Options > Manage plugins > "Find installed plugins".
+3. Pon PEPELUS GRINDER en un slot del Mixer (en el Master o en cualquier pista).
+
+MAC (FL Studio, Ableton...)
+1. Copia "PEPELUS GRINDER.vst3" en /Library/Audio/Plug-Ins/VST3/
+   (y "PEPELUS GRINDER.component" en /Library/Audio/Plug-Ins/Components/ si usas AU)
+2. Como no está firmado por Apple, en la Terminal:
+   sudo xattr -cr "/Library/Audio/Plug-Ins/VST3/PEPELUS GRINDER.vst3"
+3. Reabre el DAW y busca los plugins.
+   (En Logic los AU van en una "caja" sin internet: ahí puede que no pueda moler. En FL y Ableton sí.)
+
+LA PRIMERA VEZ
+Al darle a MOLER por primera vez el grinder se baja su motor (yt-dlp + deno, unos 70 MB).
+Tarda un minuto y ya no lo vuelve a hacer. El puntito de arriba se pone verde cuando está listo.
+Si YouTube deja de funcionar algún día: ⚙ > ACTUALIZAR EL MOTOR.
+
+CÓMO SE USA
+1. Pega el link (botón PEGAR o Ctrl+V) y dale a MOLER.
+2. Sale la onda, el BPM y la tonalidad. Arrastra en la onda para elegir el trozo
+   (las asas blancas lo ajustan, doble clic = tema entero).
+3. LOOP / REVERSE / FADE IN / FADE OUT / NORMALIZE, VOL y PITCH (/2 y x2 = una octava).
+   Abajo a la derecha ves el BPM y la tonalidad que tendrá el sample con ese pitch.
+4. ▶ o ESPACIO para escucharlo por la salida del DAW.
+5. Arrastra el recuadro "ARRASTRA EL COGOLLO A FL STUDIO" a la playlist.
+   Si no te deja: ⬇ GUARDAR lo deja en Música > PEPELUS GRINDER > COGOLLOS.
+
+EL BOTE
+Todo lo que mueles se guarda en Música > PEPELUS GRINDER > BOTE. Si vuelves a pegar el mismo
+link lo saca del disco al instante. 🫙 EL BOTE abajo para ver tu historial.
+
+BPM / KEY
+ARCHIVO = el tema molido. LIVE = escucha lo que suena por la pista (dale a play en FL).
+La caja AUTOTUNE te dice qué key y escala poner en Auto-Tune / Graillon / Melodyne (COPIAR).

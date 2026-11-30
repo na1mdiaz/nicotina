@@ -1,8 +1,8 @@
-name: Build PEPELUS FIRE
+name: Build PEPELUS GRINDER
 
 on:
   push:
-    branches: [ fire ]
+    branches: [ grinder ]
   workflow_dispatch:
 
 permissions:
@@ -19,13 +19,10 @@ jobs:
         include:
           - name: Windows
             os: windows-latest
-            artifact: PEPELUS-FIRE-Windows
+            artifact: PEPELUS-GRINDER-Windows
           - name: macOS
             os: macos-15-intel
-            artifact: PEPELUS-FIRE-Mac
-          - name: Linux
-            os: ubuntu-22.04
-            artifact: PEPELUS-FIRE-Linux
+            artifact: PEPELUS-GRINDER-Mac
 
     steps:
       - uses: actions/checkout@v4
@@ -46,34 +43,34 @@ jobs:
 
       - name: Configurar (Windows)
         if: runner.os == 'Windows'
-        run: cmake -S . -B build -A x64 -DPEPELUS_PLUGINS=OFF -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ github.workspace }}/nuget"
+        run: cmake -S . -B build -A x64 -DPEPELUS_PLUGINS=OFF -DPEPELUS_FIRE=OFF -DPEPELUS_GRINDER=ON -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ github.workspace }}/nuget"
 
       - name: Configurar (macOS, universal Apple Silicon + Intel)
         if: runner.os == 'macOS'
-        run: cmake -S . -B build -G Xcode -DPEPELUS_PLUGINS=OFF -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        run: cmake -S . -B build -G Xcode -DPEPELUS_PLUGINS=OFF -DPEPELUS_FIRE=OFF -DPEPELUS_GRINDER=ON -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
 
       - name: Configurar (Linux)
         if: runner.os == 'Linux'
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPEPELUS_PLUGINS=OFF
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPEPELUS_PLUGINS=OFF -DPEPELUS_FIRE=OFF -DPEPELUS_GRINDER=ON
 
       - name: Compilar (Windows / Linux)
         if: runner.os != 'macOS'
-        run: cmake --build build --config Release --parallel 4 --target Fire_VST3
+        run: cmake --build build --config Release --parallel 4 --target Grinder_VST3
 
       - name: "Compilar (macOS, VST3 + AU)"
         if: runner.os == 'macOS'
-        run: cmake --build build --config Release --parallel 4 --target Fire_VST3 Fire_AU
+        run: cmake --build build --config Release --parallel 4 --target Grinder_VST3 Grinder_AU
 
       - name: Empaquetar
         shell: bash
         run: |
           mkdir -p dist
-          cp -R build/Fire_artefacts/Release/VST3/*.vst3 dist/
+          cp -R build/Grinder_artefacts/Release/VST3/*.vst3 dist/
           if [ "$RUNNER_OS" = "macOS" ]; then
-            cp -R build/Fire_artefacts/Release/AU/*.component dist/
+            cp -R build/Grinder_artefacts/Release/AU/*.component dist/
             for b in dist/*.vst3 dist/*.component; do codesign --force --deep -s - "$b"; done
           fi
-          cp INSTALAR-FIRE.txt dist/INSTALAR.txt
+          cp INSTALAR-GRINDER.txt dist/INSTALAR.txt
           ls -la dist
 
       - uses: actions/upload-artifact@v4
@@ -97,11 +94,11 @@ jobs:
           ls -la
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: fire-v1.0.${{ github.run_number }}
-          name: PEPELUS FIRE 1.0 (prueba ${{ github.run_number }})
+          tag_name: grinder-v1.0.${{ github.run_number }}
+          name: PEPELUS GRINDER 1.0 (prueba ${{ github.run_number }})
           target_commitish: ${{ github.sha }}
           make_latest: false
           prerelease: true
           body: |
-            PEPELUS FIRE OPERATIONS: VST3 para Windows y Mac (y AU para Logic/GarageBand). Descarga el zip de tu sistema y lee INSTALAR.txt.
+            PEPELUS GRINDER: muele un link, saca BPM/tonalidad y arrastra el sample a FL. VST3 para Windows y Mac (y AU en Mac). Uso personal. Descarga el zip de tu sistema y lee INSTALAR.txt.
           files: artifacts/*.zip

@@ -72,3 +72,34 @@ if(PEPELUS_FIRE)
     target_link_libraries(Fire PRIVATE FireUI juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 endif()
+
+# ------------------------------------------------------------------------------
+# PEPELUS GRINDER: muele un link (YouTube...), BPM/tonalidad, recorta y arrastra a FL.
+# Uso personal. VST3 en Windows/Mac y AU en Mac.
+# ------------------------------------------------------------------------------
+option(PEPELUS_GRINDER "Compilar PEPELUS GRINDER" ON)
+if(PEPELUS_GRINDER)
+    set(GRINDER_FMTS VST3)
+    if(APPLE)
+        list(APPEND GRINDER_FMTS AU)
+    endif()
+    juce_add_plugin(Grinder
+        COMPANY_NAME "na1mdiaz" COMPANY_WEBSITE "https://youtube.com/@na1mdiaz"
+        PLUGIN_MANUFACTURER_CODE Na1m PLUGIN_CODE PsGr
+        BUNDLE_ID com.na1mdiaz.grinder
+        PRODUCT_NAME "PEPELUS GRINDER" DESCRIPTION "Pepelus Grinder"
+        IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE NEEDS_MIDI_OUTPUT FALSE IS_MIDI_EFFECT FALSE
+        EDITOR_WANTS_KEYBOARD_FOCUS TRUE COPY_PLUGIN_AFTER_BUILD FALSE
+        NEEDS_WEB_BROWSER TRUE NEEDS_WEBVIEW2 TRUE
+        VST3_CATEGORIES "Fx" "Tools" AU_MAIN_TYPE kAudioUnitType_Effect FORMATS ${GRINDER_FMTS})
+    juce_add_binary_data(GrinderUI HEADER_NAME GrinderUI.h NAMESPACE GrinderUI SOURCES ui/grinder/index.html)
+    target_sources(Grinder PRIVATE Source/grinder/GrinderPlugin.cpp Source/grinder/GrinderMF.cpp)
+    target_include_directories(Grinder PRIVATE Source/grinder)
+    target_compile_definitions(Grinder PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
+        JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_USE_MP3AUDIOFORMAT=1)
+    target_link_libraries(Grinder PRIVATE GrinderUI juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra
+        PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+    if(WIN32)
+        target_link_libraries(Grinder PRIVATE mfplat mfreadwrite mfuuid ole32)
+    endif()
+endif()
