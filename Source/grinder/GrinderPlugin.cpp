@@ -1,7 +1,7 @@
 // =====================================================================================
 //  PEPELUS GRINDER · plugin (VST3 / AU) · uso personal
 //  Pegas un link (YouTube, SoundCloud... lo que entienda yt-dlp), el grinder lo muele:
-//  baja el audio, lo guarda en el BOTE, saca BPM y tonalidad, lo recortas, lo escuchas
+//  baja el audio, lo guarda en Música/KUSA, saca BPM y tonalidad, lo recortas, lo escuchas
 //  y lo arrastras a FL Studio. También analiza en directo lo que suena por la pista.
 //
 //  El "motor" (yt-dlp + deno) se descarga solo la primera vez en:
@@ -25,9 +25,9 @@ namespace
 
     juce::File baseDir()     { return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("PEPELUS").getChildFile ("GRINDER"); }
     juce::File binDir()      { return baseDir().getChildFile ("bin"); }
-    juce::File musicDir()    { return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("PEPELUS GRINDER"); }
-    juce::File boteDir()     { return musicDir().getChildFile ("BOTE"); }        // descargas (la biblioteca)
-    juce::File cogollosDir() { return musicDir().getChildFile ("COGOLLOS"); }    // los samples que arrastras
+    juce::File musicDir()    { return juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("KUSA"); }
+    juce::File boteDir()     { return musicDir().getChildFile ("descargas"); }   // lo que bajas (con su índice)
+    juce::File cogollosDir() { return musicDir().getChildFile ("samples"); }     // los trozos que arrastras a FL
 
    #if JUCE_WINDOWS
     juce::File ytdlpFile() { return binDir().getChildFile ("yt-dlp.exe"); }
@@ -44,6 +44,15 @@ namespace
      const char* kDenoUrl = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-apple-darwin.zip";
     #endif
    #endif
+
+    // el primer link que haya en un texto (sirve si copias "mira esto https://youtu.be/...")
+    juce::String firstLink (const juce::String& text)
+    {
+        if (text.length() > 4000) return {};
+        for (auto tok : juce::StringArray::fromTokens (text, " \t\r\n", "\""))
+            if (tok.startsWithIgnoreCase ("http://") || tok.startsWithIgnoreCase ("https://")) return tok.trim();
+        return {};
+    }
 
     bool engineReady() { return ytdlpFile().getSize() > 1000000 && denoFile().getSize() > 1000000; }
 
@@ -255,7 +264,7 @@ public:
             if (! doInstall()) { status ("idle", 0, {}); return; }
             status ("idle", 0, {});
             post ("engine", obj ({ { "ready", true } }));
-            toast ("MOTOR LISTO 🌿 YA PUEDES MOLER");
+            toast ("MOTOR LISTO 🌿 YA PUEDES DESCARGAR");
         });
     }
     void updateEngine()
@@ -277,7 +286,7 @@ public:
     {
         const auto url = rawUrl.trim();
         if (! url.startsWithIgnoreCase ("http")) { toast ("ESO NO PARECE UN LINK"); return; }
-        if (worker.busy()) { toast ("ESPERA, EL GRINDER AÚN ESTÁ MOLIENDO"); return; }
+        if (worker.busy()) { toast ("ESPERA, AÚN ESTÁ DESCARGANDO"); return; }
         worker.add ([this, url]
         {
             // ¿ya estaba en el bote?
@@ -306,7 +315,7 @@ public:
                 if (line.contains ("[GRIND]"))
                 {
                     const auto pct = line.fromFirstOccurrenceOf ("[GRIND]", false, false).retainCharacters ("0123456789.").getDoubleValue();
-                    status ("grind", juce::jlimit (0.0, 100.0, pct), "MOLIENDO " + juce::String ((int) pct) + "%");
+                    status ("grind", juce::jlimit (0.0, 100.0, pct), "DESCARGANDO " + juce::String ((int) pct) + "%");
                 }
                 else if (line.contains ("[DONE]")) doneLine = line.fromFirstOccurrenceOf ("[DONE]", false, false);
                 else if (line.startsWith ("ERROR")) lastErr = line;
@@ -341,8 +350,8 @@ public:
     void loadById (const juce::String& id)
     {
         auto e = findEntry (id);
-        if (! e.isObject()) { toast ("NO ESTÁ EN EL BOTE"); return; }
-        if (! juce::File (e["file"].toString()).existsAsFile()) { toast ("EL ARCHIVO YA NO ESTÁ EN LA CARPETA DEL BOTE"); return; }
+        if (! e.isObject()) { toast ("NO ESTÁ EN TUS DESCARGAS"); return; }
+        if (! juce::File (e["file"].toString()).existsAsFile()) { toast ("ESE ARCHIVO YA NO ESTÁ EN LA CARPETA"); return; }
         worker.add ([this, e] { loadTrack (e, true); });
     }
 
@@ -381,7 +390,7 @@ public:
     void play (const juce::var& v)
     {
         juce::AudioBuffer<float> b; double sr = 0;
-        if (! renderNow (v, b, sr)) { toast ("PRIMERO MUELE ALGO"); return; }
+        if (! renderNow (v, b, sr)) { toast ("PRIMERO DESCARGA ALGO"); return; }
         auto nb = std::make_unique<juce::AudioBuffer<float>> (resampleTo (b, sr, hostSr));
         nb->applyGain (0.9f);
         looping.store ((bool) v.getProperty ("loop", false));
@@ -395,10 +404,10 @@ public:
     juce::File exportClip (const juce::var& v)
     {
         juce::AudioBuffer<float> b; double sr = 0;
-        if (! renderNow (v, b, sr)) { toast ("PRIMERO MUELE ALGO"); return {}; }
+        if (! renderNow (v, b, sr)) { toast ("PRIMERO DESCARGA ALGO"); return {}; }
         cogollosDir().createDirectory();
-        auto name = juce::File::createLegalFileName (v.getProperty ("name", "Pepelu_Grinder").toString()).substring (0, 90).trim();
-        if (name.isEmpty()) name = "Pepelu_Grinder";
+        auto name = juce::File::createLegalFileName (v.getProperty ("name", "sample").toString()).substring (0, 90).trim();
+        if (name.isEmpty()) name = "sample";
         auto f = cogollosDir().getChildFile (name + ".wav").getNonexistentSibling (true);
         juce::WavAudioFormat wav;
         std::unique_ptr<juce::OutputStream> os (std::make_unique<juce::FileOutputStream> (f));
@@ -484,10 +493,10 @@ private:
 
     static juce::String explainError (const juce::String& e)
     {
-        if (e.isEmpty()) return "NO SE PUDO MOLER ESE LINK (PRUEBA A ACTUALIZAR EL MOTOR EN ⚙)";
+        if (e.isEmpty()) return "NO SE PUDO DESCARGAR ESE LINK · DALE A ⟳ ACTUALIZAR MOTOR";
         if (e.containsIgnoreCase ("Sign in") || e.containsIgnoreCase ("bot")) return "YOUTUBE SE PONE TONTO CON ESE VÍDEO: PRUEBA OTRO O ACTUALIZA EL MOTOR";
         if (e.containsIgnoreCase ("unavailable") || e.containsIgnoreCase ("private")) return "ESE VÍDEO NO ESTÁ DISPONIBLE (PRIVADO O BORRADO)";
-        if (e.containsIgnoreCase ("Unsupported URL")) return "ESE LINK NO LO ENTIENDE EL GRINDER";
+        if (e.containsIgnoreCase ("Unsupported URL")) return "ESE LINK NO SE PUEDE DESCARGAR";
         if (e.containsIgnoreCase ("age")) return "ESE VÍDEO TIENE RESTRICCIÓN DE EDAD";
         if (e.containsIgnoreCase ("network") || e.containsIgnoreCase ("resolve") || e.containsIgnoreCase ("timed out")) return "SIN CONEXIÓN: MIRA TU INTERNET";
         return "ERROR: " + e.fromFirstOccurrenceOf ("ERROR:", false, false).trim().toUpperCase().substring (0, 110);
@@ -626,7 +635,7 @@ private:
     void loadTrack (juce::var entry, bool fromDisk)
     {
         const juce::File f (entry["file"].toString());
-        status ("analyse", -1, fromDisk ? "SACANDO DEL BOTE…" : "ANALIZANDO BPM Y TONALIDAD…");
+        status ("analyse", -1, fromDisk ? "YA LO TENÍAS, CARGANDO…" : "SACANDO BPM Y TONO…");
         juce::AudioBuffer<float> b; double sr = 0;
         if (! decode (f, b, sr) || b.getNumSamples() < 1000)
         {
@@ -755,7 +764,7 @@ public:
             })
             .withEventListener ("state",   [this] (const juce::var& v) { proc.stateJson = v["json"].toString(); })
             .withEventListener ("grind",   [this] (const juce::var& v) { proc.grind (v["url"].toString()); })
-            .withEventListener ("paste",   [this] (const juce::var&)   { emit ("pasted", juce::SystemClipboard::getTextFromClipboard().trim()); })
+            .withEventListener ("paste",   [this] (const juce::var& v) { emit ("pasted", obj ({ { "text", firstLink (juce::SystemClipboard::getTextFromClipboard()) }, { "andGo", (bool) v.getProperty ("andGo", false) } })); })
             .withEventListener ("copy",    [this] (const juce::var& v) { juce::SystemClipboard::copyTextToClipboard (v["text"].toString()); emit ("toast", "COPIADO 📋"); })
             .withEventListener ("install", [this] (const juce::var&)   { proc.installEngine(); })
             .withEventListener ("update",  [this] (const juce::var&)   { proc.updateEngine(); })
@@ -780,14 +789,14 @@ public:
             .withEventListener ("save", [this] (const juce::var& v)
             {
                 auto f = proc.exportClip (v); if (! f.existsAsFile()) return;
-                f.revealToUser(); emit ("toast", "GUARDADO EN COGOLLOS: " + f.getFileName());
+                f.revealToUser(); emit ("toast", "GUARDADO: " + f.getFileName());
             });
         web = std::make_unique<WBC> (opts);
         addAndMakeVisible (*web);
         setResizable (true, true);
-        setResizeLimits (360, 400, 1200, 1333);
-        if (auto* c = getConstrainer()) c->setFixedAspectRatio (600.0 / 666.0);
-        setSize (600, 666);
+        setResizeLimits (420, 330, 1400, 1100);
+        if (auto* c = getConstrainer()) c->setFixedAspectRatio (560.0 / 440.0);
+        setSize (560, 440);
         web->goToURL (WBC::getResourceProviderRoot());
         startTimerHz (20);
     }
@@ -815,13 +824,21 @@ private:
         for (auto& m : proc.drain()) emit (m.first.toRawUTF8(), m.second);
         emit ("viz", obj ({ { "playing", proc.playing.load() }, { "pos", proc.playFrac.load() }, { "in", proc.inPeak.load() } }));
         if (proc.liveOn.load() && ++liveCount >= 50) { liveCount = 0; proc.liveTick(); }   // cada 2,5 s
+        // copias un link en el navegador -> aparece solo en la caja (mira el portapapeles cada medio segundo)
+        if (++clipCount >= 10)
+        {
+            clipCount = 0;
+            const auto link = firstLink (juce::SystemClipboard::getTextFromClipboard());
+            if (link.isNotEmpty() && link != lastClip) { lastClip = link; emit ("clip", link); }
+        }
     }
 
     GrinderProcessor& proc;
     std::unique_ptr<juce::WebBrowserComponent> web;
     std::unique_ptr<juce::FileChooser> chooser;
     bool ready = false;
-    int liveCount = 40;
+    int liveCount = 40, clipCount = 0;
+    juce::String lastClip;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GrinderEditor)
 };
 

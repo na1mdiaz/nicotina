@@ -3,652 +3,285 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PEPELUS GRINDER</title>
+<title>草 ダウンロード</title>
 <style>
-:root{
-  --bg:#07060a; --panel:#0e0c13; --card:#121018; --line:#2a2433; --line2:#3a3146;
-  --g:#5dff8f; --g2:#2fd36a; --gd:#123d22; --p:#a46bff; --pd:#2a1748; --gold:#e9c46a;
-  --t:#e8e4ef; --t2:#9a92a8; --t3:#5f5870; --red:#ff5d7a;
+:root{--bg:#000;--ink:#f2f2f2;--ink2:#8a8a8a;--ink3:#4a4a4a;--line:#1f1f1f;--line2:#2e2e2e;--leaf:#7dff9e;
   --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
-}
+  --jp:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo","MS Gothic","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
-body{font-family:var(--mono);color:var(--t);font-size:12px}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{font-family:var(--mono);color:var(--ink);font-size:12px}
+button{font-family:var(--mono);cursor:pointer;color:var(--ink);background:none;border:none}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#app{position:relative;width:600px;height:666px;flex:none;transform-origin:center center;overflow:hidden;
-  background:radial-gradient(120% 80% at 50% -10%,#1a1226 0%,var(--bg) 55%)}
-#smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
-.wrap{position:relative;z-index:1;padding:14px 16px 0;height:100%;display:flex;flex-direction:column;gap:10px}
-button{font-family:var(--mono);cursor:pointer;color:var(--t);background:none;border:none}
-input{font-family:var(--mono)}
+#app{position:relative;width:560px;height:440px;flex:none;overflow:hidden;background:#000;transform-origin:center}
 
-/* cabecera */
-header{display:flex;align-items:center;gap:12px;height:60px}
-#grinder{width:58px;height:58px;flex:none;filter:drop-shadow(0 0 10px rgba(93,255,143,.25))}
-#grinder .rot{transform-origin:50px 50px}
-#grinder.spin .rot{animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.brand{flex:1;min-width:0}
-.brand h1{font:900 25px/1 "Arial Black",Impact,sans-serif;letter-spacing:2px;
-  background:linear-gradient(90deg,var(--g) 0%,#b8ffcf 45%,var(--p) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand .sub{margin-top:5px;color:var(--t2);font-size:10.5px;letter-spacing:1.5px}
-.brand .sub b{color:var(--p);font-weight:400}
-.iconbtn{width:34px;height:34px;border:1px solid var(--line2);border-radius:10px;font-size:16px;display:grid;place-items:center;background:#0d0b12}
-.iconbtn:hover{border-color:var(--g);color:var(--g)}
-#engineDot{width:8px;height:8px;border-radius:50%;background:var(--t3);box-shadow:0 0 0 3px #0003}
-#engineDot.ok{background:var(--g);box-shadow:0 0 8px var(--g)}
+/* fondo: hojas y letras japonesas por todos lados */
+#bgfx{position:absolute;left:-60px;top:-60px;pointer-events:none;animation:drift 60s linear infinite}
+@keyframes drift{to{transform:translate(-90px,-140px)}}
+#kanji{position:absolute;right:-18px;top:-46px;font:900 230px/1 var(--jp);color:#0d0d0d;pointer-events:none;letter-spacing:-10px}
+.vert{position:absolute;left:14px;top:22px;writing-mode:vertical-rl;font:500 11px/1 var(--jp);letter-spacing:6px;color:#2c2c2c;pointer-events:none}
+.wrap{position:relative;z-index:1;height:100%;padding:22px 26px 14px 46px;display:flex;flex-direction:column;gap:12px}
 
-/* link */
-.linkrow{display:flex;gap:8px}
-.field{flex:1;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--line2);border-radius:12px;background:#0b0a10}
-.field:focus-within{border-color:var(--g);box-shadow:0 0 0 3px rgba(93,255,143,.12)}
-.field span{color:var(--t3)}
-#url{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--t);font-size:12.5px}
-#url::placeholder{color:var(--t3)}
-.small{height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;color:var(--t2);font-size:11px;letter-spacing:1px;background:#0d0b12}
-.small:hover{color:var(--t);border-color:var(--t2)}
-#grind{height:40px;padding:0 16px;border-radius:12px;font-weight:700;letter-spacing:2px;font-size:12.5px;color:#062311;
-  background:linear-gradient(180deg,#8dffb0,var(--g2));box-shadow:0 0 18px rgba(93,255,143,.35),inset 0 -2px 0 #0003}
-#grind:hover{filter:brightness(1.08)} #grind:active{transform:translateY(1px)}
-#grind:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
+header{display:flex;align-items:flex-end;justify-content:space-between;height:44px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:38px;height:38px;color:var(--ink)}
+.logo .jp{font:700 22px/1 var(--jp);letter-spacing:4px}
+.logo .jp small{display:block;font:400 9.5px/1 var(--mono);letter-spacing:3px;color:var(--ink3);margin-top:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);margin-bottom:6px}
+.dot.ok{background:var(--leaf);box-shadow:0 0 8px var(--leaf)}
 
-/* barra de progreso */
-.bar{position:relative;height:22px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0b0a0f}
-.bar .fill{position:absolute;inset:0 auto 0 0;width:0;background:
-  repeating-linear-gradient(115deg,rgba(255,255,255,.08) 0 6px,transparent 6px 12px),linear-gradient(90deg,var(--gd),var(--g2));transition:width .2s}
-.bar.indet .fill{width:100%!important;animation:kief 1s linear infinite;background-size:24px 100%,100% 100%;opacity:.55}
-@keyframes kief{to{background-position:24px 0,0 0}}
-.bar .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:10.5px;letter-spacing:1px;color:var(--t2)}
-.bar .txt b{color:var(--t);font-weight:400}
+/* link + botón */
+.field{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:4px;background:#050505}
+.field:focus-within{border-color:#666}
+.field.fresh{border-color:var(--ink);animation:pulse 1.2s ease-out}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+.field .ic{font:400 15px var(--jp);color:var(--ink3)}
+#url{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--ink);font:13px var(--mono)}
+#url::placeholder{color:var(--ink3)}
+#go{height:52px;border-radius:4px;background:var(--ink);color:#000;font-weight:800;font-size:14px;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
+#go .jp{font:700 13px var(--jp);letter-spacing:2px;opacity:.55}
+#go:hover{background:#fff}
+#go:active{transform:translateY(1px)}
+#go:disabled{cursor:default;background:#111;color:var(--ink2)}
+#go .fill{position:absolute;inset:0 auto 0 0;width:0;background:#262626;transition:width .2s;z-index:0}
+#go span{position:relative;z-index:1}
+#go.indet .fill{width:100%;background:repeating-linear-gradient(115deg,#1c1c1c 0 8px,#101010 8px 16px);background-size:32px 100%;animation:mv .8s linear infinite}
+@keyframes mv{to{background-position:32px 0}}
 
-/* tarjeta del tema */
-.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#14111b,#0f0d14);padding:10px 12px 10px}
-.trk{display:flex;align-items:center;gap:10px}
-#play{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:14px;background:#17131f}
-#play:hover{border-color:var(--g);color:var(--g)}
-#play.on{background:var(--g);color:#062311;border-color:var(--g);box-shadow:0 0 14px rgba(93,255,143,.45)}
+/* resultado */
+.card{flex:1;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:rgba(0,0,0,.85)}
+.trk{display:flex;align-items:center;gap:12px}
+#play{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line2);font-size:13px;display:grid;place-items:center}
+#play:hover{border-color:var(--ink)}
+#play.on{background:var(--ink);color:#000;border-color:var(--ink)}
 .tinfo{flex:1;min-width:0}
-#title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#meta{margin-top:3px;color:var(--t2);font-size:10.5px;letter-spacing:.5px}
-#meta b{color:var(--g);font-weight:400}
-.badge{font-size:9px;letter-spacing:1px;padding:3px 6px;border-radius:6px;border:1px solid var(--pd);color:var(--p);background:#1a1029;white-space:nowrap}
-#wave{display:block;width:100%;height:162px;margin-top:9px;border-radius:9px;cursor:crosshair;background:#0a090e}
-.ruler{display:flex;justify-content:space-between;color:var(--t3);font-size:9.5px;margin-top:3px}
-.ruler b{color:var(--t2);font-weight:400}
+#title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meta{margin-top:4px;font-size:11px;color:var(--ink2);letter-spacing:.5px}
+#meta b{color:var(--ink);font-weight:400}
+#wave{display:block;width:100%;height:96px;margin-top:10px;cursor:crosshair}
+.hint{display:flex;justify-content:space-between;margin-top:4px;font-size:9.5px;color:var(--ink3);letter-spacing:.5px}
+.hint b{color:var(--ink2);font-weight:400}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+#drag{flex:1;height:44px;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:3px;font-size:11px;cursor:grab}
+#drag svg{width:18px;height:18px}
+#drag:hover{border-color:var(--ink)}
+#drag.off,#save.off{opacity:.25;cursor:default}
+#save{width:96px;border:1px solid var(--line2);border-radius:4px;font-size:10.5px;letter-spacing:2px;color:var(--ink2)}
+#save:hover{color:var(--ink);border-color:#666}
 
-/* herramientas */
-.tools{display:flex;gap:6px;flex-wrap:wrap}
-.chip{height:28px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;font-size:10.5px;letter-spacing:1px;color:var(--t2);background:#0d0b12}
-.chip:hover{color:var(--t)}
-.chip.on{color:#062311;background:var(--g);border-color:var(--g)}
-.chip.p.on{background:var(--p);border-color:var(--p);color:#12061f}
+footer{display:flex;align-items:center;gap:16px;font-size:10px;letter-spacing:1.5px;color:var(--ink3)}
+footer button{color:var(--ink3);font-size:10px;letter-spacing:1.5px}
+footer button:hover{color:var(--ink)}
+footer .jp{margin-left:auto;font:400 10px var(--jp);letter-spacing:4px;color:#2c2c2c}
 
-/* perillas */
-.knobs{display:flex;align-items:center;gap:14px}
-.knob{display:flex;align-items:center;gap:8px}
-.knob svg{width:52px;height:52px;cursor:ns-resize;touch-action:none}
-.knob .kl{font-size:9.5px;letter-spacing:1.5px;color:var(--t3)}
-.knob .kv{font-size:13px;color:var(--t);margin-top:2px}
-.pbtn{display:flex;flex-direction:column;gap:4px}
-.pbtn button{width:34px;height:22px;border:1px solid var(--line2);border-radius:6px;font-size:10px;color:var(--t2);background:#0d0b12}
-.pbtn button:hover{color:var(--g);border-color:var(--g)}
-.result{flex:1;text-align:right;font-size:10px;color:var(--t3);letter-spacing:1px;line-height:1.6}
-.result b{display:block;color:var(--gold);font-size:14px;font-weight:400;letter-spacing:.5px}
-
-/* zona de arrastre */
-.droprow{display:flex;gap:8px;align-items:stretch}
-#drag{flex:1;height:54px;border:1.5px dashed #3c6e4c;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;
-  color:var(--g);letter-spacing:2px;font-size:11.5px;cursor:grab;background:repeating-linear-gradient(135deg,rgba(93,255,143,.04) 0 10px,transparent 10px 20px)}
-#drag:hover{border-color:var(--g);background-color:rgba(93,255,143,.05)}
-#drag.off{opacity:.35;cursor:default}
-#drag svg{width:22px;height:22px}
-#save{width:74px;border:1px solid var(--line2);border-radius:12px;font-size:10px;letter-spacing:1px;color:var(--t2);background:#0d0b12;line-height:1.5}
-#save:hover{color:var(--t);border-color:var(--t2)}
-
-/* pie */
-footer{margin-top:auto;display:flex;align-items:center;gap:6px;height:42px;border-top:1px solid var(--line);margin-left:-16px;margin-right:-16px;padding:0 12px;background:#09080c}
-.tab{height:28px;padding:0 10px;border-radius:8px;font-size:10.5px;letter-spacing:1.2px;color:var(--t2)}
-.tab:hover{color:var(--t);background:#15121c}
-#live{margin-left:auto;font-size:10.5px;color:var(--t3);letter-spacing:.5px;display:flex;align-items:center;gap:6px}
-#live i{width:7px;height:7px;border-radius:50%;background:var(--t3)}
-#live.on i{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.2s infinite}
-#live.on{color:var(--t)}
-@keyframes blink{50%{opacity:.35}}
-
-/* paneles flotantes */
-.ovl{position:absolute;inset:0;z-index:5;background:rgba(5,4,8,.72);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center}
-.ovl.show{display:flex}
-.sheet{width:540px;max-height:600px;border:1px solid var(--line2);border-radius:16px;background:#0f0d14;padding:16px 16px 14px;box-shadow:0 20px 60px #000a;display:flex;flex-direction:column}
-.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sh h2{font-size:15px;letter-spacing:2px}
-.sh h2 small{color:var(--t3);font-size:10px;letter-spacing:1px;margin-left:8px;font-weight:400}
-.x{width:30px;height:30px;border:1px solid var(--line2);border-radius:9px;font-size:14px}
-.x:hover{border-color:var(--t2)}
-.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;margin-bottom:10px}
-.seg button{padding:6px 14px;font-size:11px;letter-spacing:1px;color:var(--t2)}
-.seg button.on{background:var(--t);color:#111}
-.note{color:var(--t2);font-size:10.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.note i{width:6px;height:6px;border-radius:50%;background:var(--g)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.box{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:#0b0a10}
-.box .lb{display:flex;justify-content:space-between;color:var(--t3);font-size:10px;letter-spacing:1px}
-.box .lb button{font-size:10px;color:var(--t2);padding:0 4px}
-.box .lb button:hover{color:var(--g)}
-.big{font-size:40px;line-height:1.1;margin-top:4px;letter-spacing:1px}
-.big small{font-size:12px;color:var(--t2);margin-left:6px}
-.sm{color:var(--t2);font-size:10.5px;margin-top:2px}
-.conf{height:4px;border-radius:2px;background:#221d2a;margin-top:10px;overflow:hidden}
-.conf div{height:100%;background:linear-gradient(90deg,var(--g2),var(--g));width:0}
-.at{margin-top:10px}
-.at .row{display:flex;gap:18px;font-size:13px;margin-top:6px}
-.at .row span{color:var(--t3);font-size:10px;margin-right:6px}
-.at p{color:var(--t3);font-size:10px;margin-top:8px;line-height:1.5}
-.at .copy{float:right;font-size:10px;color:var(--t2);border:1px solid var(--line2);border-radius:7px;padding:3px 8px}
-.at .copy:hover{color:var(--g);border-color:var(--g)}
-.list{overflow:auto;flex:1;min-height:120px;border:1px solid var(--line);border-radius:12px}
-.item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid #1b1722;cursor:pointer}
-.item:hover{background:#15121c}
-.item .it{flex:1;min-width:0}
-.item .it div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .it .s{color:var(--t3);font-size:10px;margin-top:2px}
-.item .tag{color:var(--g);font-size:10.5px;white-space:nowrap}
-.item.miss{opacity:.4}
-.item .del{color:var(--t3);font-size:13px;padding:2px 6px;border-radius:6px}
-.item .del:hover{color:var(--red);background:#2a1119}
-.empty{padding:40px 10px;text-align:center;color:var(--t3);line-height:1.8}
-.btnrow{display:flex;gap:8px;margin-top:12px}
-.btn{flex:1;height:36px;border:1px solid var(--line2);border-radius:10px;font-size:11px;letter-spacing:1px;color:var(--t2);background:#0d0b12}
-.btn:hover{color:var(--t);border-color:var(--t2)}
-.btn.g{color:#062311;background:var(--g);border-color:var(--g)}
-.menu .btn{flex:none;width:100%;margin-bottom:8px;text-align:left;padding:0 12px}
-.menu p{color:var(--t3);font-size:10px;line-height:1.6;margin-top:6px}
-
-#toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:9;transition:.25s;pointer-events:none;
-  background:#16121e;border:1px solid var(--line2);border-radius:10px;padding:8px 14px;font-size:10.5px;letter-spacing:1px;max-width:540px;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-16px);opacity:0;z-index:9;transition:.25s;pointer-events:none;
+  background:#0d0d0d;border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-size:10.5px;letter-spacing:1px;max-width:500px;text-align:center;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div id="stage"><div id="app">
-<canvas id="smoke"></canvas>
-<div class="wrap">
-  <header>
-    <svg id="grinder" viewBox="0 0 100 100"></svg>
-    <div class="brand">
-      <h1>PEPELUS GRINDER</h1>
-      <div class="sub">グラインダー · <b>muele cualquier link</b> · sácale el cogollo</div>
+  <svg id="bgfx" width="720" height="620"></svg>
+  <div id="kanji">草</div>
+  <div class="vert">大麻 · 煙 · 緑の葉 · 吸って吐いて · サンプル</div>
+  <div class="wrap">
+    <header>
+      <div class="logo"><svg viewBox="-50 -62 100 100" id="logoLeaf"></svg>
+        <div class="jp">ダウンロード<small>COPIA EL LINK · DESCARGA · ARRASTRA</small></div></div>
+      <div class="dot" id="dot" title="motor"></div>
+    </header>
+
+    <label class="field" id="field"><span class="ic">鎖</span><input id="url" placeholder="copia un link de youtube y aparece aquí solo" spellcheck="false" autocomplete="off"></label>
+    <button id="go"><div class="fill"></div><span id="goTxt">DESCARGAR</span><span class="jp" id="goJp">落とす</span></button>
+
+    <div class="card">
+      <div class="trk">
+        <button id="play" title="escuchar (espacio)">▶</button>
+        <div class="tinfo"><div id="title">— vacío —</div><div id="meta">copia un link y dale a descargar</div></div>
+      </div>
+      <canvas id="wave"></canvas>
+      <div class="hint" id="hint"><span>arrastra en la onda = trozo · doble clic = entero</span><span></span></div>
+      <div class="acts">
+        <div id="drag" class="off"><svg viewBox="-50 -62 100 100" id="dragLeaf"></svg>ARRASTRA A FL</div>
+        <button id="save" class="off">⬇ GUARDAR</button>
+      </div>
     </div>
-    <div id="engineDot" title="motor"></div>
-    <button class="iconbtn" id="menuBtn" title="ajustes">⚙</button>
-  </header>
 
-  <div class="linkrow">
-    <label class="field"><span>🔗</span><input id="url" placeholder="pega el link aquí (youtube, soundcloud…)" spellcheck="false" autocomplete="off"></label>
-    <button class="small" id="paste">PEGAR</button>
-    <button id="grind">MOLER</button>
+    <footer>
+      <button id="folder">📂 CARPETA</button>
+      <button id="update">⟳ ACTUALIZAR MOTOR</button>
+      <span class="jp">草 · 大麻 · 煙</span>
+    </footer>
   </div>
-
-  <div class="bar" id="bar"><div class="fill"></div><div class="txt"><b id="barTxt">LISTO PARA MOLER</b><span id="barPct"></span></div></div>
-
-  <div class="card">
-    <div class="trk">
-      <button id="play" title="escuchar (espacio)">▶</button>
-      <div class="tinfo"><div id="title">nada en el grinder todavía</div><div id="meta">pega un link y dale a MOLER · o abre un audio desde ⚙</div></div>
-      <span class="badge" id="badge" style="display:none">DEL BOTE</span>
-    </div>
-    <canvas id="wave"></canvas>
-    <div class="ruler" id="ruler"><span>0:00</span><span></span><span></span><span></span><span></span></div>
-  </div>
-
-  <div class="tools" id="tools">
-    <button class="chip" data-k="loop">LOOP</button>
-    <button class="chip p" data-k="reverse">REVERSE</button>
-    <button class="chip" data-k="fadeIn">FADE IN</button>
-    <button class="chip" data-k="fadeOut">FADE OUT</button>
-    <button class="chip" data-k="normalize">NORMALIZE</button>
-    <button class="chip" id="all">TODO</button>
-    <button class="chip" id="undo">↶ UNDO</button>
-  </div>
-
-  <div class="knobs">
-    <div class="knob" id="kVol"></div>
-    <div class="knob" id="kPitch"></div>
-    <div class="pbtn"><button id="half">/2</button><button id="dbl">x2</button></div>
-    <div class="result" id="result">SAMPLE FINAL<b>-- BPM · --</b></div>
-  </div>
-
-  <div class="droprow">
-    <div id="drag" class="off"><svg viewBox="-50 -60 100 100"></svg>ARRASTRA EL COGOLLO A FL STUDIO</div>
-    <button id="save">⬇<br>GUARDAR</button>
-  </div>
-
-  <footer>
-    <button class="tab" id="tabBote">🫙 EL BOTE</button>
-    <button class="tab" id="tabKey">BPM / KEY</button>
-    <div id="live"><i></i><span id="liveTxt">LIVE OFF</span></div>
-  </footer>
-</div>
-
-<!-- BPM / KEY -->
-<div class="ovl" id="ovKey"><div class="sheet">
-  <div class="sh"><h2>BPM / KEY</h2><button class="x" data-close>✕</button></div>
-  <div><div class="seg" id="keySeg"><button data-m="file" class="on">ARCHIVO</button><button data-m="live">LIVE</button></div></div>
-  <div class="note" id="keyNote"><i></i><span>tema molido · analizado entero</span></div>
-  <div class="grid2">
-    <div class="box"><div class="lb">TEMPO <span><button id="bHalf">/2</button><button id="bDbl">x2</button></span></div>
-      <div class="big" id="kBpm">--<small>bpm</small></div><div class="sm" id="kBpm2">mitad -- · doble --</div><div class="conf"><div id="cBpm"></div></div></div>
-    <div class="box"><div class="lb">TONALIDAD</div>
-      <div class="big" id="kKey">--</div><div class="sm" id="kKey2">camelot -- · relativa --</div><div class="conf"><div id="cKey"></div></div></div>
-  </div>
-  <div class="box at"><div class="lb">AUTOTUNE <button class="copy" id="copyAt">COPIAR</button></div>
-    <div class="row"><div><span>KEY</span><b id="atKey">--</b></div><div><span>SCALE</span><b id="atScale">--</b></div></div>
-    <p id="atTip">pon la misma key y escala en Auto-Tune, Graillon, Pitcher o Melodyne. Si solo tiene mayor/menor, la relativa usa las mismas notas.</p></div>
-</div></div>
-
-<!-- EL BOTE -->
-<div class="ovl" id="ovBote"><div class="sheet" style="height:560px">
-  <div class="sh"><h2>EL BOTE <small id="boteN"></small></h2><button class="x" data-close>✕</button></div>
-  <div class="list" id="list"></div>
-  <div class="btnrow"><button class="btn" id="openBote">📂 CARPETA DEL BOTE</button><button class="btn" id="openCog">📂 COGOLLOS EXPORTADOS</button></div>
-</div></div>
-
-<!-- MENÚ -->
-<div class="ovl" id="ovMenu"><div class="sheet menu" style="width:420px">
-  <div class="sh"><h2>AJUSTES</h2><button class="x" data-close>✕</button></div>
-  <button class="btn" id="mOpen">🎵 ABRIR UN AUDIO DEL ORDENADOR</button>
-  <button class="btn" id="mInstall">🌿 INSTALAR EL MOTOR</button>
-  <button class="btn" id="mUpdate">⟳ ACTUALIZAR EL MOTOR (si YouTube da guerra)</button>
-  <button class="btn" id="mBote">📂 CARPETA DEL BOTE</button>
-  <button class="btn" id="mCog">📂 CARPETA DE COGOLLOS</button>
-  <p>El motor (yt-dlp + deno, unos 70 MB) se baja solo la primera vez que mueles algo. Los temas se guardan en Música › PEPELUS GRINDER › BOTE y los samples que arrastras en COGOLLOS. Solo para uso personal.</p>
-</div></div>
-
-<div id="toast"></div>
+  <div id="toast"></div>
 </div></div>
 
 <script>
 "use strict";
+{
 const $ = id => document.getElementById(id);
 const IS_PLUGIN = !!(window.__JUCE__ && window.__JUCE__.backend);
 const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const CAM_MIN = [5,12,7,2,9,4,11,6,1,8,3,10], CAM_MAJ = [8,3,10,5,12,7,2,9,4,11,6,1];
 
-// ------------------------------------------------------------------ escala de la ventana
-function fit(){ const s = Math.min(innerWidth / 600, innerHeight / 666); $("app").style.transform = `scale(${s})`; }
+function fit(){ const s = Math.min(innerWidth / 560, innerHeight / 440); $("app").style.transform = `scale(${s})`; }
 addEventListener("resize", fit); fit();
 
-// ------------------------------------------------------------------ hoja de marihuana (dibujada a mano en código)
-function leafPath(scale = 1){
+// ---------------------------------------------------------------- hoja de marihuana
+function leafPath(){
   const parts = [], angs = [-88,-58,-30,0,30,58,88], lens = [.42,.68,.9,1,.9,.68,.42];
   angs.forEach((a, i) => {
-    const L = 48 * lens[i] * scale, W = 7.5 * lens[i] * scale, pts = [], teeth = 9;
-    for (let s = 0; s <= teeth; s++){ const t = s / teeth, w = Math.sin(Math.PI * Math.pow(t, .8)) * W * (s % 2 ? 1.18 : .9); pts.push([w, -t * L]); }
-    const right = pts, left = pts.slice().reverse().map(([x, y]) => [-x, y]);
-    const r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
-    const all = right.concat(left).map(([x, y]) => [x * c - y * sn, x * sn + y * c]);
-    parts.push("M" + all.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z");
+    const L = 48 * lens[i], W = 7.5 * lens[i], pts = [];
+    for (let s = 0; s <= 9; s++){ const t = s / 9, w = Math.sin(Math.PI * Math.pow(t, .8)) * W * (s % 2 ? 1.18 : .9); pts.push([w, -t * L]); }
+    const all = pts.concat(pts.slice().reverse().map(([x, y]) => [-x, y])), r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+    parts.push("M" + all.map(([x, y]) => (x * c - y * sn).toFixed(1) + "," + (x * sn + y * c).toFixed(1)).join("L") + "Z");
   });
-  parts.push(`M-1.2,0L1.2,0L0.8,${14 * scale}L-0.8,${14 * scale}Z`);
+  parts.push("M-1.2,0L1.2,0L0.8,14L-0.8,14Z");
   return parts.join("");
 }
-// grinder visto desde arriba
-(function drawGrinder(){
-  let teeth = "";
-  for (let i = 0; i < 48; i++){ const a = i / 48 * Math.PI * 2; teeth += `<rect x="48.6" y="1.5" width="2.8" height="6" rx="1" fill="#2c3a31" transform="rotate(${a * 180 / Math.PI} 50 50)"/>`; }
-  $("grinder").innerHTML = `<defs>
-    <radialGradient id="gm" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4c5a50"/><stop offset=".55" stop-color="#1d2621"/><stop offset="1" stop-color="#0b100d"/></radialGradient>
-    <radialGradient id="gi" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#20402b"/><stop offset="1" stop-color="#08140c"/></radialGradient></defs>
-    <g class="rot">${teeth}<circle cx="50" cy="50" r="42" fill="url(#gm)" stroke="#5dff8f" stroke-opacity=".35"/>
-    <circle cx="50" cy="50" r="33" fill="url(#gi)" stroke="#5dff8f" stroke-opacity=".5" stroke-dasharray="2 3"/>
-    <g transform="translate(50 58) scale(.62)"><path d="${leafPath()}" fill="#5dff8f" opacity=".9"/></g></g>
-    <circle cx="36" cy="30" r="10" fill="#fff" opacity=".05"/>`;
-  $("drag").querySelector("svg").innerHTML = `<path d="${leafPath()}" fill="currentColor"/>`;
+const LEAF = leafPath();
+$("logoLeaf").innerHTML = `<path d="${LEAF}" fill="currentColor"/>`;
+$("dragLeaf").innerHTML = `<path d="${LEAF}" fill="currentColor"/>`;
+// fondo: rejilla de hojas y kanji, muy oscuros
+(function(){
+  const words = ["草","大麻","煙","葉","吸","緑","麻","夢","闇","煙草"];
+  let g = `<defs><path id="lf" d="${LEAF}"/></defs>`, k = 0;
+  for (let y = 20; y < 620; y += 70) for (let x = 20 + (y / 70 % 2) * 45; x < 720; x += 90) {
+    k++;
+    if (k % 2) g += `<use href="#lf" transform="translate(${x} ${y}) rotate(${(k * 37) % 60 - 30}) scale(.26)" fill="#111"/>`;
+    else g += `<text x="${x}" y="${y}" font-size="${14 + (k % 3) * 4}" fill="#131313" font-family="Yu Gothic UI,Hiragino Sans,Meiryo,sans-serif" text-anchor="middle">${words[k % words.length]}</text>`;
+  }
+  $("bgfx").innerHTML = g;
 })();
 
-// ------------------------------------------------------------------ humo de fondo
-const smoke = $("smoke"), sctx = smoke.getContext("2d");
-smoke.width = 300; smoke.height = 333;
-const puffs = Array.from({length: 9}, (_, i) => ({ x: Math.random() * 300, y: 200 + Math.random() * 200, r: 60 + Math.random() * 80, v: .12 + Math.random() * .2, h: i % 3 ? 270 : 140, ph: Math.random() * 6 }));
-function drawSmoke(t){
-  sctx.clearRect(0, 0, 300, 333);
-  for (const p of puffs){
-    p.y -= p.v * (S.busy ? 3 : 1); p.x += Math.sin(t / 3000 + p.ph) * .15;
-    if (p.y < -p.r) { p.y = 333 + p.r; p.x = Math.random() * 300; }
-    const g = sctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-    g.addColorStop(0, `hsla(${p.h},70%,55%,.10)`); g.addColorStop(1, `hsla(${p.h},70%,40%,0)`);
-    sctx.fillStyle = g; sctx.beginPath(); sctx.arc(p.x, p.y, p.r, 0, 7); sctx.fill();
-  }
-}
-
-// ------------------------------------------------------------------ estado
-const DEF = { start: 0, end: 1, semis: 0, gain: 0, reverse: false, fadeIn: false, fadeOut: false, normalize: false, loop: false };
-const S = { track: null, busy: false, playing: false, pos: 0, live: null, keyMode: "file", bpmMul: 1, engine: false };
-let P = Object.assign({}, DEF), undoStack = [], lastId = "";
-
-function snapshot(){ undoStack.push(JSON.stringify(P)); if (undoStack.length > 60) undoStack.shift(); }
-function edit(fn, live = true){ snapshot(); fn(); refresh(); if (live) replayIfPlaying(); saveState(); }
-
-// ------------------------------------------------------------------ utilidades de música
-const fmtT = s => { s = Math.max(0, s); const m = Math.floor(s / 60), x = Math.floor(s % 60); return m + ":" + String(x).padStart(2, "0"); };
-const rate = () => Math.pow(2, P.semis / 12);
-function keyStr(pc, minor, short){ if (pc < 0 || pc == null) return "--"; return KEYS[((pc % 12) + 12) % 12] + (short ? (minor ? "m" : "") : (minor ? " min" : " maj")); }
-function camelot(pc, minor){ if (pc < 0 || pc == null) return "--"; return (minor ? CAM_MIN : CAM_MAJ)[pc % 12] + (minor ? "A" : "B"); }
-function relative(pc, minor){ if (pc < 0 || pc == null) return "--"; return minor ? keyStr((pc + 3) % 12, false) : keyStr((pc + 9) % 12, true); }
-function finalBpm(){ return S.track && S.track.bpm > 0 ? S.track.bpm * S.bpmMul * rate() : 0; }
-function finalPc(){ return S.track && S.track.keyPc >= 0 ? (((S.track.keyPc + Math.round(P.semis)) % 12) + 12) % 12 : -1; }
-function clipName(){
-  const t = S.track; if (!t) return "Pepelu_Grinder";
-  const title = (t.title || "sample").replace(/[\\/:*?"<>|#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 48);
-  const b = finalBpm(), pc = finalPc();
-  return `${title} - ${b ? Math.round(b) + "bpm" : ""} ${pc >= 0 ? keyStr(pc, t.minor, true) : ""}`.trim();
-}
-
-// ------------------------------------------------------------------ toast
+// ---------------------------------------------------------------- estado
+const S = { track: null, busy: false, playing: false, pos: 0 };
+let A = 0, B = 1;
+const fmtT = s => { s = Math.max(0, s); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); };
+const keyStr = (pc, mn) => pc >= 0 && pc != null ? KEYS[pc % 12] + (mn ? " min" : " maj") : "--";
 let toastT = 0;
-function toast(m){ const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2800); }
+function toast(m){ const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); }
 
-// ------------------------------------------------------------------ perillas
-function makeKnob(el, o){
-  el.innerHTML = `<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="#0c0a10" stroke="#2a2433" stroke-width="2"/>
-    <path class="trk" fill="none" stroke="#221d2a" stroke-width="4" stroke-linecap="round"/><path class="val" fill="none" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="26" cy="26" r="14" fill="#17131f" stroke="#3a3146"/><line class="ind" x1="26" y1="26" x2="26" y2="15" stroke="#e8e4ef" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <div><div class="kl">${o.label}</div><div class="kv"></div></div>`;
-  const svg = el.querySelector("svg"), A0 = -135, A1 = 135;
-  const arc = (a, b) => { const r = 21, p = d => [26 + r * Math.sin(d * Math.PI / 180), 26 - r * Math.cos(d * Math.PI / 180)];
-    const [x0, y0] = p(a), [x1, y1] = p(b); return `M${x0},${y0}A${r},${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${x1},${y1}`; };
-  el.querySelector(".trk").setAttribute("d", arc(A0, A1));
-  const k = { set(v){ v = Math.max(o.min, Math.min(o.max, Math.round(v / o.step) * o.step)); k.v = v;
-      const t = (v - o.min) / (o.max - o.min), ang = A0 + t * (A1 - A0), z = A0 + ((o.zero ?? o.min) - o.min) / (o.max - o.min) * (A1 - A0);
-      const val = el.querySelector(".val"); val.setAttribute("d", Math.abs(ang - z) < .5 ? "" : arc(Math.min(z, ang), Math.max(z, ang))); val.setAttribute("stroke", o.color);
-      el.querySelector(".ind").setAttribute("transform", `rotate(${ang} 26 26)`); el.querySelector(".kv").textContent = o.fmt(v); }, v: o.def };
-  let drag = null;
-  svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); drag = { y: e.clientY, v: k.v }; snapshot(); });
-  svg.addEventListener("pointermove", e => { if (!drag) return; const range = o.max - o.min; const nv = drag.v + (drag.y - e.clientY) / (e.shiftKey ? 600 : 160) * range;
-    if (Math.abs(nv - k.v) >= o.step / 2) { k.set(nv); o.on(k.v, false); } });
-  svg.addEventListener("pointerup", () => { if (drag) { drag = null; o.on(k.v, true); } });
-  svg.addEventListener("dblclick", () => { snapshot(); k.set(o.def); o.on(k.v, true); });
-  svg.addEventListener("wheel", e => { e.preventDefault(); k.set(k.v + (e.deltaY < 0 ? o.step : -o.step) * (o.wheel || 1)); o.on(k.v, true); }, { passive: false });
-  k.set(o.def); return k;
+function clipName(){
+  const t = S.track; if (!t) return "sample";
+  const title = (t.title || "sample").replace(/[\\/:*?"<>|#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 48);
+  const k = t.keyPc >= 0 ? KEYS[t.keyPc] + (t.minor ? "m" : "") : "";
+  return `${title} - ${t.bpm > 0 ? Math.round(t.bpm) + "bpm " : ""}${k}`.trim();
 }
-const kVol = makeKnob($("kVol"), { label: "VOL", min: -24, max: 12, step: .5, def: 0, zero: 0, color: "#5dff8f",
-  fmt: v => (v > 0 ? "+" : "") + v.toFixed(1) + " dB", on: (v, done) => { P.gain = v; refresh(); if (done) { replayIfPlaying(); saveState(); } } });
-const kPitch = makeKnob($("kPitch"), { label: "PITCH", min: -12, max: 12, step: 1, def: 0, zero: 0, color: "#a46bff",
-  fmt: v => (v > 0 ? "+" : "") + v + " st", on: (v, done) => { P.semis = v; refresh(); if (done) { replayIfPlaying(); saveState(); } } });
-$("half").onclick = () => edit(() => { P.semis = Math.max(-12, P.semis - 12); });
-$("dbl").onclick = () => edit(() => { P.semis = Math.min(12, P.semis + 12); });
+const params = () => ({ start: Math.min(A, B), end: Math.max(A, B), semis: 0, gain: 0, reverse: false, fadeIn: false, fadeOut: false, normalize: false, loop: false, name: clipName() });
 
-// ------------------------------------------------------------------ forma de onda
-const wave = $("wave"), wctx = wave.getContext("2d");
-function sizeWave(){ const r = 2; wave.width = 574 * r; wave.height = 162 * r; }
-sizeWave();
+// ---------------------------------------------------------------- onda
+const wave = $("wave"), w = wave.getContext("2d"), WW = 488 * 2, WH = 96 * 2;
+wave.width = WW; wave.height = WH;
 function drawWave(){
-  const W = wave.width, H = wave.height, r = W / 574;
-  wctx.clearRect(0, 0, W, H);
-  // rejilla
-  wctx.fillStyle = "#14111a"; for (let i = 1; i < 16; i++) wctx.fillRect(Math.round(i * W / 16), 0, 1, H);
+  w.clearRect(0, 0, WW, WH);
   const t = S.track;
-  if (!t || !t.peaks) {
-    wctx.fillStyle = "#2a2433"; wctx.fillRect(0, H / 2, W, 1 * r);
-    wctx.fillStyle = "#5f5870"; wctx.font = `${11 * r}px ${getComputedStyle(document.body).fontFamily}`; wctx.textAlign = "center";
-    wctx.fillText(S.busy ? "moliendo…" : "aquí cae lo que mueles", W / 2, H / 2 - 10 * r); return;
-  }
-  const pk = t.peaks, n = pk.length, a = Math.min(P.start, P.end), b = Math.max(P.start, P.end);
-  let mx = 0.0001; for (const v of pk) mx = Math.max(mx, v);
-  const sc = (H / 2 - 6 * r) / mx;
-  const bw = W / n;
-  for (let i = 0; i < n; i++) {
-    const f = (i + .5) / n, inSel = f >= a && f <= b, h = Math.max(1, pk[i] * sc);
-    wctx.fillStyle = inSel ? (P.reverse ? "#a46bff" : "#5dff8f") : "#3a3146";
-    wctx.fillRect(i * bw, H / 2 - h, Math.max(1, bw - .4), h * 2);
-  }
-  // zona seleccionada
-  const xa = a * W, xb = b * W;
-  wctx.fillStyle = "rgba(0,0,0,.45)"; wctx.fillRect(0, 0, xa, H); wctx.fillRect(xb, 0, W - xb, H);
-  wctx.fillStyle = "rgba(93,255,143,.06)"; wctx.fillRect(xa, 0, xb - xa, H);
-  // fades
-  const selW = xb - xa, fl = Math.min(selW * .15, (3 / (t.dur || 1)) * W);
-  wctx.strokeStyle = "rgba(233,196,106,.9)"; wctx.lineWidth = 1.5 * r;
-  if (P.fadeIn) { wctx.beginPath(); wctx.moveTo(xa, H); wctx.quadraticCurveTo(xa + fl * .2, 2, xa + fl, 2); wctx.stroke(); }
-  if (P.fadeOut) { wctx.beginPath(); wctx.moveTo(xb, H); wctx.quadraticCurveTo(xb - fl * .2, 2, xb - fl, 2); wctx.stroke(); }
-  // asas
-  for (const x of [xa, xb]) { wctx.fillStyle = "#e8e4ef"; wctx.fillRect(x - r, 0, 2 * r, H); wctx.beginPath(); wctx.arc(x, 9 * r, 5 * r, 0, 7); wctx.fill(); }
-  // cabeza de reproducción
-  if (S.playing) {
-    const f = P.reverse ? b - S.pos * (b - a) : a + S.pos * (b - a);
-    wctx.fillStyle = "#e9c46a"; wctx.fillRect(f * W - r, 0, 2 * r, H);
-  }
+  if (!t || !t.peaks) { w.fillStyle = "#1c1c1c"; w.fillRect(0, WH / 2, WW, 2);
+    if (S.busy) { w.fillStyle = "#4a4a4a"; w.font = "22px " + getComputedStyle(document.body).fontFamily; w.textAlign = "center"; w.fillText("descargando…", WW / 2, WH / 2 - 16); }
+    return; }
+  const pk = t.peaks, n = pk.length, a = Math.min(A, B), b = Math.max(A, B); let mx = 1e-4; for (const v of pk) mx = Math.max(mx, v);
+  const bw = WW / n, sc = (WH / 2 - 4) / mx;
+  for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = Math.max(1, pk[i] * sc); w.fillStyle = f >= a && f <= b ? "#eaeaea" : "#2b2b2b"; w.fillRect(i * bw, WH / 2 - h, Math.max(1, bw - .5), h * 2); }
+  if (a > 0 || b < 1) { w.fillStyle = "#fff"; for (const x of [a * WW, b * WW]) w.fillRect(x - 1, 0, 2, WH); }
+  if (S.playing) { w.fillStyle = "#7dff9e"; w.fillRect((a + S.pos * (b - a)) * WW - 1, 0, 3, WH); }
 }
-let wdrag = null;
-function wx(e){ const rc = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)); }
-wave.addEventListener("pointerdown", e => {
-  if (!S.track) return; wave.setPointerCapture(e.pointerId);
-  const x = wx(e), a = Math.min(P.start, P.end), b = Math.max(P.start, P.end), tol = 10 / wave.getBoundingClientRect().width;
-  snapshot();
-  if (Math.abs(x - a) < tol) wdrag = { m: "a" };
-  else if (Math.abs(x - b) < tol) wdrag = { m: "b" };
-  else if (x > a && x < b && e.altKey) wdrag = { m: "move", x, a, b };
-  else { P.start = P.end = x; wdrag = { m: "new", x }; }
-});
-wave.addEventListener("pointermove", e => {
-  const x = wx(e), tol = 10 / wave.getBoundingClientRect().width, a = Math.min(P.start, P.end), b = Math.max(P.start, P.end);
-  if (!wdrag) { wave.style.cursor = S.track && (Math.abs(x - a) < tol || Math.abs(x - b) < tol) ? "ew-resize" : "crosshair"; return; }
-  if (wdrag.m === "a") { P.start = Math.min(x, b - .001); P.end = b; }
-  else if (wdrag.m === "b") { P.end = Math.max(x, a + .001); P.start = a; }
-  else if (wdrag.m === "move") { const d = Math.max(-wdrag.a, Math.min(1 - wdrag.b, x - wdrag.x)); P.start = wdrag.a + d; P.end = wdrag.b + d; }
-  else { P.start = Math.min(wdrag.x, x); P.end = Math.max(wdrag.x, x); }
-  refresh();
-});
-wave.addEventListener("pointerup", () => {
-  if (!wdrag) return;
-  if (Math.abs(P.end - P.start) < .002) { // un clic: escuchar desde ahí hasta el final
-    P.start = Math.min(P.start, .995); P.end = 1;
-  }
-  wdrag = null; refresh(); replayIfPlaying(true); saveState();
-});
-wave.addEventListener("dblclick", () => edit(() => { P.start = 0; P.end = 1; }));
+let drag = null;
+const wx = e => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+wave.addEventListener("pointerdown", e => { if (!S.track) return; wave.setPointerCapture(e.pointerId); const x = wx(e), a = Math.min(A, B), b = Math.max(A, B), tol = 8 / wave.getBoundingClientRect().width;
+  drag = Math.abs(x - a) < tol && a > 0 ? { m: "a" } : Math.abs(x - b) < tol && b < 1 ? { m: "b" } : { m: "n", x }; if (drag.m === "n") { A = B = x; } });
+wave.addEventListener("pointermove", e => { if (!drag) return; const x = wx(e);
+  if (drag.m === "a") { const b = Math.max(A, B); A = Math.min(x, b - .002); B = b; }
+  else if (drag.m === "b") { const a = Math.min(A, B); A = a; B = Math.max(x, a + .002); }
+  else { A = Math.min(drag.x, x); B = Math.max(drag.x, x); }
+  refresh(); });
+wave.addEventListener("pointerup", () => { if (!drag) return; if (Math.abs(B - A) < .003) { A = Math.min(A, .995); B = 1; } drag = null; refresh(); if (S.playing) play(); saveState(); });
+wave.addEventListener("dblclick", () => { A = 0; B = 1; refresh(); if (S.playing) play(); saveState(); });
 
-// ------------------------------------------------------------------ pintar todo
+// ---------------------------------------------------------------- pintar
 function refresh(){
   const t = S.track;
-  document.querySelectorAll("#tools .chip[data-k]").forEach(b => b.classList.toggle("on", !!P[b.dataset.k]));
-  $("drag").classList.toggle("off", !t);
   $("play").classList.toggle("on", S.playing); $("play").textContent = S.playing ? "■" : "▶";
-  $("grind").disabled = S.busy;
-  $("grinder").classList.toggle("spin", S.busy);
-  if (kVol.v !== P.gain) kVol.set(P.gain);
-  if (kPitch.v !== P.semis) kPitch.set(P.semis);
+  $("drag").classList.toggle("off", !t); $("save").classList.toggle("off", !t);
+  $("go").disabled = S.busy;
   if (t) {
     $("title").textContent = t.title || "sin título";
-    const bpm = t.bpm > 0 ? (t.bpm * S.bpmMul).toFixed(1) : "--";
-    $("meta").innerHTML = `${fmtT(t.dur || 0)} · <b>${bpm} BPM</b> · <b>${keyStr(t.keyPc, t.minor)}</b> · ${camelot(t.keyPc, t.minor)}`;
-    $("badge").style.display = t.fromDisk ? "" : "none";
-    const a = Math.min(P.start, P.end), b = Math.max(P.start, P.end), d = t.dur || 0;
-    const cells = $("ruler").children;
-    cells[0].innerHTML = `<b>${fmtT(a * d)}</b>`;
-    cells[1].textContent = fmtT(d * .25); cells[2].innerHTML = `trozo <b>${((b - a) * d / rate()).toFixed(2)} s</b>`; cells[3].textContent = fmtT(d * .75);
-    cells[4].innerHTML = `<b>${fmtT(b * d)}</b>`;
-    const fb = finalBpm(), pc = finalPc();
-    $("result").innerHTML = `SAMPLE FINAL<b>${fb ? fb.toFixed(1) : "--"} BPM · ${keyStr(pc, t.minor)}</b>`;
+    $("meta").innerHTML = `${fmtT(t.dur || 0)} · <b>${t.bpm > 0 ? (Math.abs(t.bpm - Math.round(t.bpm)) < .15 ? Math.round(t.bpm) : t.bpm.toFixed(1)) : "--"} BPM</b> · <b>${keyStr(t.keyPc, t.minor)}</b>${t.fromDisk ? " · ya lo tenías" : ""}`;
+    const a = Math.min(A, B), b = Math.max(A, B), d = t.dur || 0;
+    $("hint").children[1].innerHTML = a > 0 || b < 1 ? `trozo <b>${fmtT(a * d)} → ${fmtT(b * d)}</b>` : `<b>tema entero</b>`;
   }
-  drawWave(); drawKeyPanel();
+  drawWave();
 }
 
-// ------------------------------------------------------------------ panel BPM / KEY
-function drawKeyPanel(){
-  const live = S.keyMode === "live", src = live ? S.live : S.track;
-  document.querySelectorAll("#keySeg button").forEach(b => b.classList.toggle("on", b.dataset.m === S.keyMode));
-  $("keyNote").querySelector("span").textContent = live ? (S.live && S.live.silent ? "escuchando la pista… (dale a play en FL)" : "escuchando lo que suena por la pista · últimos 12 s")
-                                                         : (S.track ? (S.track.fromDisk ? "sacado del bote · analizado entero" : "tema molido · analizado entero") : "todavía no has molido nada");
-  const ok = src && !src.silent && src.bpm > 0;
-  const mul = live ? 1 : S.bpmMul, bpm = ok ? src.bpm * mul * (live ? 1 : rate()) : 0;
-  $("kBpm").innerHTML = (ok ? (live ? bpm.toFixed(1) : (Math.abs(bpm - Math.round(bpm)) < .15 ? Math.round(bpm) : bpm.toFixed(1))) : "--") + "<small>bpm</small>";
-  $("kBpm2").textContent = ok ? `mitad ${(bpm / 2).toFixed(1)} · doble ${(bpm * 2).toFixed(1)}` : "mitad -- · doble --";
-  $("cBpm").style.width = ok ? Math.round((src.bpmConf || 0) * 100) + "%" : "0";
-  const pc = src && !src.silent && src.keyPc >= 0 ? (live ? src.keyPc : finalPc()) : -1, mn = src ? !!src.minor : false;
-  $("kKey").textContent = keyStr(pc, mn);
-  $("kKey2").textContent = `camelot ${camelot(pc, mn)} · relativa ${relative(pc, mn)}`;
-  $("cKey").style.width = pc >= 0 ? Math.round((src.keyConf || 0) * 100) + "%" : "0";
-  $("atKey").textContent = pc >= 0 ? KEYS[pc] : "--";
-  $("atScale").textContent = pc >= 0 ? (mn ? "minor" : "major") : "--";
-  $("atTip").textContent = pc >= 0 ? `pon key ${KEYS[pc]} + scale ${mn ? "minor" : "major"} en Auto-Tune, Graillon, Pitcher o Melodyne. ¿Solo mayor/menor? ${relative(pc, mn)} = mismas notas.`
-                                    : "pon la misma key y escala en Auto-Tune, Graillon, Pitcher o Melodyne.";
-}
-$("bHalf").onclick = () => { S.bpmMul = S.bpmMul > .5 ? S.bpmMul / 2 : S.bpmMul; refresh(); saveState(); };
-$("bDbl").onclick = () => { S.bpmMul = S.bpmMul < 2 ? S.bpmMul * 2 : S.bpmMul; refresh(); saveState(); };
-document.querySelectorAll("#keySeg button").forEach(b => b.onclick = () => { S.keyMode = b.dataset.m; setLive(S.keyMode === "live"); refresh(); });
-$("copyAt").onclick = () => { const pc = S.keyMode === "live" ? (S.live && S.live.keyPc) : finalPc(); const src = S.keyMode === "live" ? S.live : S.track;
-  if (pc == null || pc < 0) return toast("NO HAY TONALIDAD TODAVÍA"); copy(`${KEYS[pc]} ${src.minor ? "minor" : "major"}`); };
-
-function setLive(on){ BK.emit("live", { on }); $("live").classList.toggle("on", on); if (!on) $("liveTxt").textContent = "LIVE OFF"; else $("liveTxt").textContent = "LIVE · escuchando…"; }
-$("live").onclick = () => { const on = !$("live").classList.contains("on"); setLive(on); if (on) { S.keyMode = "live"; } refresh(); };
-$("live").style.cursor = "pointer";
-
-// ------------------------------------------------------------------ escuchar
-function params(){ return { start: Math.min(P.start, P.end), end: Math.max(P.start, P.end), semis: P.semis, gain: P.gain, reverse: P.reverse,
-  fadeIn: P.fadeIn, fadeOut: P.fadeOut, normalize: P.normalize, loop: P.loop, name: clipName() }; }
-function play(){ if (!S.track) return toast("PRIMERO MUELE ALGO"); BK.emit("play", params()); S.playing = true; S.pos = 0; refresh(); }
+// ---------------------------------------------------------------- acciones
+function play(){ if (!S.track) return; BK.emit("play", params()); S.playing = true; S.pos = 0; refresh(); }
 function stop(){ BK.emit("stop", {}); S.playing = false; refresh(); }
-let replayT = 0;
-function replayIfPlaying(now){ if (!S.playing) return; clearTimeout(replayT); replayT = setTimeout(play, now ? 0 : 180); }
 $("play").onclick = () => S.playing ? stop() : play();
 
-document.querySelectorAll("#tools .chip[data-k]").forEach(b => b.onclick = () => {
-  const k = b.dataset.k;
-  if (k === "loop") { snapshot(); P.loop = !P.loop; BK.emit("loop", { on: P.loop }); refresh(); saveState(); return; }
-  edit(() => { P[k] = !P[k]; });
-});
-$("all").onclick = () => edit(() => { P.start = 0; P.end = 1; });
-$("undo").onclick = () => { if (!undoStack.length) return toast("NADA QUE DESHACER"); P = Object.assign({}, DEF, JSON.parse(undoStack.pop())); refresh(); replayIfPlaying(); saveState(); };
+function go(){
+  if (S.busy) return;
+  const u = $("url").value.trim();
+  if (!u) { BK.emit("paste", { andGo: true }); return; }   // sin link escrito: coge el del portapapeles
+  stop(); BK.emit("grind", { url: u }); setBusy("grind", -1, "CONECTANDO…");
+}
+$("go").onclick = go;
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") go(); e.stopPropagation(); });
+$("drag").addEventListener("pointerdown", e => { if (S.track && e.button === 0) BK.emit("drag", params()); });
+$("save").onclick = () => { if (S.track) BK.emit("save", params()); };
+$("folder").onclick = () => BK.emit("reveal", { what: "cogollos" });
+$("update").onclick = () => BK.emit("update", {});
+addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); S.playing ? stop() : play(); } });
 
-// ------------------------------------------------------------------ moler
 function setBusy(phase, pct, text){
   S.busy = phase !== "idle";
-  const bar = $("bar"), fill = bar.querySelector(".fill");
-  bar.classList.toggle("indet", S.busy && !(pct >= 0));
-  fill.style.width = S.busy && pct >= 0 ? pct + "%" : "0";
-  $("barTxt").textContent = S.busy ? text : (S.track ? "LISTO · ARRASTRA EL COGOLLO O MUELE OTRO" : "LISTO PARA MOLER");
-  $("barPct").textContent = S.busy && pct >= 0 ? Math.round(pct) + "%" : "";
+  const g = $("go");
+  g.classList.toggle("indet", S.busy && !(pct >= 0));
+  g.querySelector(".fill").style.width = S.busy && pct >= 0 ? pct + "%" : "0";
+  $("goTxt").textContent = S.busy ? text : "DESCARGAR";
+  $("goJp").textContent = S.busy ? "煙…" : "落とす";
   refresh();
 }
-function grind(){ const u = $("url").value.trim(); if (!u) return toast("PEGA UN LINK PRIMERO"); if (S.busy) return; stop(); BK.emit("grind", { url: u }); setBusy("grind", -1, "CONECTANDO…"); }
-$("grind").onclick = grind;
-$("url").addEventListener("keydown", e => { if (e.key === "Enter") grind(); e.stopPropagation(); });
-$("paste").onclick = () => BK.emit("paste", {});
+function setUrl(s, flash){ $("url").value = s; if (flash) { const f = $("field"); f.classList.remove("fresh"); void f.offsetWidth; f.classList.add("fresh"); } saveState(); }
 
-// ------------------------------------------------------------------ arrastrar / guardar
-$("drag").addEventListener("pointerdown", e => { if (!S.track || e.button !== 0) return; BK.emit("drag", params()); });
-$("save").onclick = () => { if (!S.track) return toast("PRIMERO MUELE ALGO"); BK.emit("save", params()); };
+// ---------------------------------------------------------------- guardar estado en el proyecto
+let lastJ = "", stT = 0, pending = null;
+function saveState(){ clearTimeout(stT); stT = setTimeout(() => { const j = JSON.stringify({ A, B, id: S.track ? S.track.id : "", url: $("url").value }); if (j !== lastJ) { lastJ = j; BK.emit("state", { json: j }); } }, 400); }
 
-// ------------------------------------------------------------------ paneles
-const show = id => { document.querySelectorAll(".ovl").forEach(o => o.classList.toggle("show", o.id === id)); };
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => show(null));
-document.querySelectorAll(".ovl").forEach(o => o.addEventListener("pointerdown", e => { if (e.target === o) show(null); }));
-$("tabKey").onclick = () => { show("ovKey"); refresh(); };
-$("tabBote").onclick = () => { BK.emit("lib", {}); show("ovBote"); };
-$("menuBtn").onclick = () => show("ovMenu");
-$("openBote").onclick = $("mBote").onclick = () => BK.emit("reveal", { what: "bote" });
-$("openCog").onclick = $("mCog").onclick = () => BK.emit("reveal", { what: "cogollos" });
-$("mOpen").onclick = () => { show(null); BK.emit("open", {}); };
-$("mInstall").onclick = () => { show(null); BK.emit("install", {}); setBusy("install", -1, "PREPARANDO EL MOTOR…"); };
-$("mUpdate").onclick = () => { show(null); BK.emit("update", {}); };
-
-function drawLib(items){
-  const L = $("list"); $("boteN").textContent = items.length ? `${items.length} temas` : "";
-  if (!items.length) { L.innerHTML = `<div class="empty">el bote está vacío<br>todo lo que mueles se guarda aquí 🫙</div>`; return; }
-  L.innerHTML = "";
-  for (const it of items) {
-    const d = document.createElement("div"); d.className = "item" + (it.exists === false ? " miss" : "");
-    const date = it.added ? new Date(+it.added).toLocaleDateString("es-ES", { day: "2-digit", month: "short" }) : "";
-    d.innerHTML = `<div class="it"><div></div><div class="s">${fmtT(it.dur || 0)} · ${date}${it.exists === false ? " · archivo borrado" : ""}</div></div>
-      <div class="tag">${it.bpm > 0 ? Math.round(it.bpm) + " · " : ""}${keyStr(it.keyPc, it.minor, true)}</div><button class="del" title="tirar del bote">🗑</button>`;
-    d.querySelector(".it div").textContent = it.title || it.id;
-    d.onclick = e => { if (e.target.classList.contains("del")) return; show(null); stop(); BK.emit("load", { id: it.id }); };
-    d.querySelector(".del").onclick = e => { e.stopPropagation(); if (d.dataset.sure) BK.emit("forget", { id: it.id }); else { d.dataset.sure = 1; e.target.textContent = "¿SEGURO?"; } };
-    L.appendChild(d);
-  }
-}
-
-// ------------------------------------------------------------------ teclado
-addEventListener("keydown", e => {
-  if (e.target === $("url")) return;
-  if (e.code === "Space") { e.preventDefault(); S.playing ? stop() : play(); }
-  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undo").click(); }
-  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "v") { $("url").focus(); }
-  else if (e.key === "Escape") show(null);
-});
-
-// ------------------------------------------------------------------ guardar estado en el proyecto de FL
-let lastJ = "", stateT = 0;
-function saveState(){ clearTimeout(stateT); stateT = setTimeout(() => { const j = JSON.stringify({ P, lastId, bpmMul: S.bpmMul, url: $("url").value });
-  if (j !== lastJ) { lastJ = j; BK.emit("state", { json: j }); } }, 400); }
-let pendingState = null;
-function applyState(o){ if (!o) return; if (o.url && !$("url").value) $("url").value = o.url; lastId = o.lastId || ""; pendingState = o; if (S.track && S.track.id === lastId) usePending(); }
-function usePending(){ if (!pendingState) return; P = Object.assign({}, DEF, pendingState.P || {}); S.bpmMul = pendingState.bpmMul || 1; pendingState = null; BK.emit("loop", { on: P.loop }); }
-
-function copy(text){ BK.emit("copy", { text }); }
-
-// ------------------------------------------------------------------ eventos que llegan del plugin
-function onTrack(t){
-  const same = S.track && S.track.id === t.id;
-  S.track = t;
-  if (pendingState && t.id === lastId) usePending();
-  else if (!same) { P = Object.assign({}, DEF, { loop: P.loop }); undoStack = []; S.bpmMul = 1; }
-  lastId = t.id; setBusy("idle"); refresh(); saveState();
-  if (!same) toast(t.fromDisk ? "YA ESTABA EN EL BOTE 🫙 CARGADO DEL DISCO" : "MOLIDO 🌿 " + (t.bpm > 0 ? Math.round(t.bpm) + " BPM · " : "") + keyStr(t.keyPc, t.minor));
-}
-function onLive(v){ S.live = v; $("liveTxt").textContent = v.silent ? "LIVE · silencio" : `LIVE ${v.bpm.toFixed(1)} bpm · ${keyStr(v.keyPc, v.minor)}`; if (S.keyMode === "live") drawKeyPanel(); }
-function onViz(v){ const was = S.playing; S.playing = !!v.playing; S.pos = v.pos || 0; if (was !== S.playing) refresh(); else if (S.playing) drawWave(); }
-
-// ------------------------------------------------------------------ puente: plugin de verdad o simulación en el navegador
+// ---------------------------------------------------------------- puente con el plugin (o simulación en el navegador)
 const BK = { emit(){}, on(){} };
-if (IS_PLUGIN) {
-  const J = window.__JUCE__.backend;
-  BK.emit = (n, v) => J.emitEvent(n, v || {});
-  BK.on = (n, f) => J.addEventListener(n, f);
-} else {
-  // vista previa en el navegador: simula el plugin para poder ver la interfaz
-  const H = {}; BK.on = (n, f) => H[n] = f; const fire = (n, v) => H[n] && H[n](v);
-  const fakePeaks = n => Array.from({ length: n }, (_, i) => { const beat = (i % 25) < 3 ? 1 : .35 + .25 * Math.sin(i * .7); return +(Math.min(1, beat * (.55 + .45 * Math.abs(Math.sin(i / 90))) * (i < 20 ? i / 20 : 1))).toFixed(3); });
-  const lib = [];
-  let playT = 0, pos = 0;
+if (IS_PLUGIN) { const J = window.__JUCE__.backend; BK.emit = (n, v) => J.emitEvent(n, v || {}); BK.on = (n, f) => J.addEventListener(n, f); }
+else {
+  const H = {}; BK.on = (n, f) => H[n] = f; const fire = (n, v) => H[n] && H[n](v); let pt = 0, pos = 0;
+  const peaks = Array.from({ length: 700 }, (_, i) => +(Math.min(1, ((i % 20) < 3 ? 1 : .35 + .25 * Math.sin(i * .7)) * (.55 + .45 * Math.abs(Math.sin(i / 80))))).toFixed(3));
+  setTimeout(() => fire("clip", "https://www.youtube.com/watch?v=BBd_kXpqvVM"), 1200);
   BK.emit = (n, v) => {
-    if (n === "grind") {
-      let p = 0; const iv = setInterval(() => { p += 7 + Math.random() * 9;
-        if (p < 100) fire("busy", { phase: "grind", pct: p, text: "MOLIENDO " + Math.round(p) + "%" });
-        else { clearInterval(iv); fire("busy", { phase: "analyse", pct: -1, text: "ANALIZANDO BPM Y TONALIDAD…" });
-          setTimeout(() => { const t = { id: "BBd_kXpqvVM", title: "zukenee type beat x swapa type beat - 0740", dur: 111, bpm: 157.07, bpmConf: .86, keyPc: 8, minor: true, keyConf: .82, peaks: fakePeaks(900), fromDisk: false, added: Date.now() };
-            if (!lib.find(x => x.id === t.id)) lib.push(t); fire("busy", { phase: "idle" }); fire("track", t); }, 900); } }, 160);
-    }
-    else if (n === "paste") fire("pasted", "https://www.youtube.com/watch?v=BBd_kXpqvVM");
-    else if (n === "play") { pos = 0; clearInterval(playT); const len = (v.end - v.start) * 111 / Math.pow(2, v.semis / 12);
-      playT = setInterval(() => { pos += .05 / len; if (pos >= 1) { if (P.loop) pos = 0; else { clearInterval(playT); fire("viz", { playing: false, pos: 0 }); return; } } fire("viz", { playing: true, pos }); }, 50); }
-    else if (n === "stop") { clearInterval(playT); fire("viz", { playing: false, pos: 0 }); }
-    else if (n === "lib") fire("lib", lib.slice().reverse());
-    else if (n === "load") { const t = lib.find(x => x.id === v.id); if (t) fire("track", Object.assign({}, t, { fromDisk: true })); }
-    else if (n === "forget") { const i = lib.findIndex(x => x.id === v.id); if (i >= 0) lib.splice(i, 1); fire("lib", lib.slice().reverse()); }
-    else if (n === "drag" || n === "save") fire("toast", "GUARDADO EN COGOLLOS: " + v.name + ".wav");
-    else if (n === "copy") fire("toast", "COPIADO 📋 " + v.text);
-    else if (n === "live") { clearInterval(BK._lv); if (v.on) BK._lv = setInterval(() => fire("live", { bpm: 157.075 + Math.random() * .05, keyPc: 8, minor: true, bpmConf: .9, keyConf: .85 }), 2500); }
-    else if (n === "install" || n === "update") setTimeout(() => { fire("busy", { phase: "idle" }); fire("toast", "MOTOR LISTO 🌿 (simulado)"); fire("engine", { ready: true }); }, 1200);
-    else if (n === "reveal" || n === "open") fire("toast", "(en el plugin esto abre la carpeta / el explorador)");
+    if (n === "paste") fire("pasted", { text: "https://www.youtube.com/watch?v=BBd_kXpqvVM", andGo: v.andGo });
+    else if (n === "grind") { let p = 0; const iv = setInterval(() => { p += 8 + Math.random() * 10; if (p < 100) fire("busy", { phase: "grind", pct: p, text: "DESCARGANDO " + Math.round(p) + "%" });
+      else { clearInterval(iv); fire("busy", { phase: "analyse", pct: -1, text: "SACANDO BPM Y TONO…" }); setTimeout(() => { fire("busy", { phase: "idle" });
+        fire("track", { id: "BBd_kXpqvVM", title: "zukenee type beat x swapa type beat - 0740", dur: 111, bpm: 157.07, keyPc: 8, minor: true, peaks }); }, 800); } }, 150); }
+    else if (n === "play") { pos = 0; clearInterval(pt); const len = (v.end - v.start) * 111; pt = setInterval(() => { pos += .05 / len; if (pos >= 1) { clearInterval(pt); fire("viz", { playing: false, pos: 0 }); } else fire("viz", { playing: true, pos }); }, 50); }
+    else if (n === "stop") { clearInterval(pt); fire("viz", { playing: false }); }
+    else if (n === "drag" || n === "save") fire("toast", "GUARDADO: " + v.name + ".wav");
+    else if (n === "update") fire("toast", "MOTOR AL DÍA (simulado)");
+    else if (n === "reveal") fire("toast", "(en el plugin abre la carpeta)");
   };
-  setTimeout(() => { fire("engine", { ready: false }); }, 50);
+  setTimeout(() => fire("engine", { ready: true }), 300);
 }
 
 BK.on("busy", o => setBusy(o.phase, o.pct, o.text || ""));
-BK.on("track", onTrack);
 BK.on("toast", m => toast(String(m)));
-BK.on("pasted", s => { if (s) { $("url").value = s; saveState(); toast("LINK PEGADO"); } else toast("EL PORTAPAPELES ESTÁ VACÍO"); });
-BK.on("lib", items => drawLib(Array.isArray(items) ? items : []));
-BK.on("engine", o => { S.engine = !!o.ready; $("engineDot").classList.toggle("ok", S.engine); $("engineDot").title = S.engine ? "motor listo" : "el motor se instala solo la primera vez que mueles"; });
-BK.on("live", onLive);
-BK.on("viz", onViz);
-BK.on("state", o => { try { if (o && o.json) { lastJ = o.json; applyState(JSON.parse(o.json)); refresh(); } } catch (e) {} });
+BK.on("engine", o => $("dot").classList.toggle("ok", !!o.ready));
+BK.on("clip", s => { if (!S.busy && s && s !== $("url").value) { setUrl(s, true); toast("LINK COPIADO 🌿 DALE A DESCARGAR"); } });
+BK.on("pasted", o => { const s = o && o.text || ""; if (!s.startsWith("http")) return toast("COPIA PRIMERO UN LINK"); setUrl(s, true); if (o.andGo) go(); });
+BK.on("track", t => { const same = S.track && S.track.id === t.id; S.track = t;
+  if (pending && pending.id === t.id) { A = pending.A; B = pending.B; pending = null; } else if (!same) { A = 0; B = 1; }
+  setBusy("idle"); refresh(); saveState();
+  if (!same) toast((t.fromDisk ? "YA LO TENÍAS 🌿 " : "LISTO 🌿 ") + (t.bpm > 0 ? Math.round(t.bpm) + " BPM · " : "") + keyStr(t.keyPc, t.minor)); });
+BK.on("viz", v => { const was = S.playing; S.playing = !!v.playing; S.pos = v.pos || 0; if (was !== S.playing) refresh(); else if (S.playing) drawWave(); });
+BK.on("state", o => { try { const s = JSON.parse(o.json || "{}"); lastJ = o.json; if (s.url && !$("url").value) $("url").value = s.url;
+  if (S.track && S.track.id === s.id) { A = s.A; B = s.B; refresh(); } else pending = s; } catch (e) {} });
 
-let lastT = 0;
-(function loop(t){ if (t - lastT > 33) { drawSmoke(t); lastT = t; } requestAnimationFrame(loop); })(0);
 refresh();
 BK.emit("ready", {});
+}
 </script>
 </body>
 </html>
