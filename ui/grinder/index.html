@@ -5,113 +5,125 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>草 ダウンロード</title>
 <style>
-:root{--bg:#000;--ink:#f2f2f2;--ink2:#8a8a8a;--ink3:#4a4a4a;--line:#1f1f1f;--line2:#2e2e2e;--leaf:#7dff9e;
+:root{--ink:#f2f2f2;--ink2:#8a8a8a;--ink3:#4a4a4a;--line:#1f1f1f;--line2:#2e2e2e;--leaf:#7dff9e;
   --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
   --jp:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo","MS Gothic","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
-body{font-family:var(--mono);color:var(--ink);font-size:12px}
+body{font-family:var(--mono);color:var(--ink);font-size:11px}
 button{font-family:var(--mono);cursor:pointer;color:var(--ink);background:none;border:none}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#app{position:relative;width:560px;height:440px;flex:none;overflow:hidden;background:#000;transform-origin:center}
+#app{position:relative;width:400px;height:420px;flex:none;overflow:hidden;background:#000;transform-origin:center}
 
-/* fondo: hojas y letras japonesas por todos lados */
 #bgfx{position:absolute;left:-60px;top:-60px;pointer-events:none;animation:drift 60s linear infinite}
 @keyframes drift{to{transform:translate(-90px,-140px)}}
-#kanji{position:absolute;right:-18px;top:-46px;font:900 230px/1 var(--jp);color:#0d0d0d;pointer-events:none;letter-spacing:-10px}
-.vert{position:absolute;left:14px;top:22px;writing-mode:vertical-rl;font:500 11px/1 var(--jp);letter-spacing:6px;color:#2c2c2c;pointer-events:none}
-.wrap{position:relative;z-index:1;height:100%;padding:22px 26px 14px 46px;display:flex;flex-direction:column;gap:12px}
+#kanji{position:absolute;right:-14px;top:-34px;font:900 170px/1 var(--jp);color:#0d0d0d;pointer-events:none}
+.vert{position:absolute;left:9px;top:16px;writing-mode:vertical-rl;font:500 9px/1 var(--jp);letter-spacing:5px;color:#2c2c2c;pointer-events:none}
+.wrap{position:relative;z-index:1;height:100%;padding:12px 14px 8px 28px;display:flex;flex-direction:column;gap:8px}
 
-header{display:flex;align-items:flex-end;justify-content:space-between;height:44px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo svg{width:38px;height:38px;color:var(--ink)}
-.logo .jp{font:700 22px/1 var(--jp);letter-spacing:4px}
-.logo .jp small{display:block;font:400 9.5px/1 var(--mono);letter-spacing:3px;color:var(--ink3);margin-top:6px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);margin-bottom:6px}
-.dot.ok{background:var(--leaf);box-shadow:0 0 8px var(--leaf)}
+header{display:flex;align-items:center;gap:8px;height:26px}
+header svg{width:22px;height:22px}
+header .jp{font:700 15px/1 var(--jp);letter-spacing:3px}
+.dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.dot.ok{background:var(--leaf);box-shadow:0 0 6px var(--leaf)}
 
-/* link + botón */
-.field{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:4px;background:#050505}
+.linkrow{display:flex;gap:6px}
+.field{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:4px;background:#050505}
 .field:focus-within{border-color:#666}
 .field.fresh{border-color:var(--ink);animation:pulse 1.2s ease-out}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
-.field .ic{font:400 15px var(--jp);color:var(--ink3)}
-#url{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--ink);font:13px var(--mono)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+.field .ic{font:400 12px var(--jp);color:var(--ink3)}
+#url{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--ink);font:11.5px var(--mono)}
 #url::placeholder{color:var(--ink3)}
-#go{height:52px;border-radius:4px;background:var(--ink);color:#000;font-weight:800;font-size:14px;letter-spacing:4px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden}
-#go .jp{font:700 13px var(--jp);letter-spacing:2px;opacity:.55}
+#go{position:relative;overflow:hidden;width:96px;height:34px;border-radius:4px;background:var(--ink);color:#000;font-weight:800;font-size:11px;letter-spacing:2px}
 #go:hover{background:#fff}
-#go:active{transform:translateY(1px)}
 #go:disabled{cursor:default;background:#111;color:var(--ink2)}
-#go .fill{position:absolute;inset:0 auto 0 0;width:0;background:#262626;transition:width .2s;z-index:0}
-#go span{position:relative;z-index:1}
-#go.indet .fill{width:100%;background:repeating-linear-gradient(115deg,#1c1c1c 0 8px,#101010 8px 16px);background-size:32px 100%;animation:mv .8s linear infinite}
-@keyframes mv{to{background-position:32px 0}}
+#go .fill{position:absolute;inset:0 auto 0 0;width:0;background:#2a2a2a;transition:width .2s}
+#go.indet .fill{width:100%;background:repeating-linear-gradient(115deg,#1c1c1c 0 6px,#101010 6px 12px);background-size:24px 100%;animation:mv .8s linear infinite}
+@keyframes mv{to{background-position:24px 0}}
+#go span{position:relative}
 
-/* resultado */
-.card{flex:1;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:rgba(0,0,0,.85)}
-.trk{display:flex;align-items:center;gap:12px}
-#play{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line2);font-size:13px;display:grid;place-items:center}
+.card{flex:1;display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:4px;padding:9px 10px;background:rgba(0,0,0,.86)}
+.trk{display:flex;align-items:center;gap:9px}
+#play{width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line2);font-size:10px;display:grid;place-items:center}
 #play:hover{border-color:var(--ink)}
 #play.on{background:var(--ink);color:#000;border-color:var(--ink)}
-.tinfo{flex:1;min-width:0}
-#title{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#meta{margin-top:4px;font-size:11px;color:var(--ink2);letter-spacing:.5px}
-#meta b{color:var(--ink);font-weight:400}
-#wave{display:block;width:100%;height:96px;margin-top:10px;cursor:crosshair}
-.hint{display:flex;justify-content:space-between;margin-top:4px;font-size:9.5px;color:var(--ink3);letter-spacing:.5px}
-.hint b{color:var(--ink2);font-weight:400}
-.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
-#drag{flex:1;height:44px;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:3px;font-size:11px;cursor:grab}
-#drag svg{width:18px;height:18px}
+#title{flex:1;min-width:0;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title.empty{color:var(--ink3);font-weight:400}
+
+/* BPM y nota en grande */
+.read{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.box{border:1px solid var(--line2);border-radius:4px;padding:6px 9px 7px;background:#060606}
+.box .lb{font-size:8.5px;letter-spacing:2px;color:var(--ink3);display:flex;justify-content:space-between}
+.box .lb i{font-style:normal;color:var(--leaf)}
+.box .v{font-size:27px;line-height:1.1;margin-top:2px;letter-spacing:.5px}
+.box .v small{font-size:10px;color:var(--ink2);margin-left:4px;letter-spacing:1px}
+.box .s{font-size:9px;color:var(--ink3);margin-top:1px}
+
+#wave{display:block;width:100%;height:76px;cursor:crosshair}
+
+/* 3 opciones */
+.opts{display:flex;gap:6px}
+.pitch{display:flex;align-items:center;border:1px solid var(--line2);border-radius:4px;height:26px}
+.pitch button{width:24px;height:100%;font-size:13px;color:var(--ink2)}
+.pitch button:hover{color:var(--ink)}
+.pitch span{min-width:66px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:var(--ink2)}
+.pitch span b{color:var(--ink);font-weight:400}
+.pitch.on{border-color:var(--ink)}
+.opt{flex:1;height:26px;border:1px solid var(--line2);border-radius:4px;font-size:9.5px;letter-spacing:1.5px;color:var(--ink2)}
+.opt:hover{color:var(--ink)}
+.opt.on{background:var(--ink);color:#000;border-color:var(--ink)}
+
+.acts{display:flex;gap:6px;margin-top:auto}
+#drag{flex:1;height:36px;border:1px dashed #444;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:2.5px;font-size:10px;cursor:grab}
+#drag svg{width:15px;height:15px}
 #drag:hover{border-color:var(--ink)}
 #drag.off,#save.off{opacity:.25;cursor:default}
-#save{width:96px;border:1px solid var(--line2);border-radius:4px;font-size:10.5px;letter-spacing:2px;color:var(--ink2)}
+#save{width:64px;border:1px solid var(--line2);border-radius:4px;font-size:9.5px;letter-spacing:1px;color:var(--ink2)}
 #save:hover{color:var(--ink);border-color:#666}
 
-footer{display:flex;align-items:center;gap:16px;font-size:10px;letter-spacing:1.5px;color:var(--ink3)}
-footer button{color:var(--ink3);font-size:10px;letter-spacing:1.5px}
+footer{display:flex;align-items:center;gap:12px;height:14px}
+footer button{color:var(--ink3);font-size:8.5px;letter-spacing:1.5px}
 footer button:hover{color:var(--ink)}
-footer .jp{margin-left:auto;font:400 10px var(--jp);letter-spacing:4px;color:#2c2c2c}
+footer .jp{margin-left:auto;font:400 8.5px var(--jp);letter-spacing:3px;color:#2c2c2c}
 
-#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-16px);opacity:0;z-index:9;transition:.25s;pointer-events:none;
-  background:#0d0d0d;border:1px solid var(--line2);border-radius:4px;padding:8px 14px;font-size:10.5px;letter-spacing:1px;max-width:500px;text-align:center;white-space:nowrap}
+#toast{position:absolute;left:50%;top:8px;transform:translate(-50%,-14px);opacity:0;z-index:9;transition:.25s;pointer-events:none;
+  background:#0d0d0d;border:1px solid var(--line2);border-radius:4px;padding:6px 11px;font-size:9.5px;letter-spacing:1px;max-width:370px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div id="stage"><div id="app">
-  <svg id="bgfx" width="720" height="620"></svg>
+  <svg id="bgfx" width="560" height="600"></svg>
   <div id="kanji">草</div>
-  <div class="vert">大麻 · 煙 · 緑の葉 · 吸って吐いて · サンプル</div>
+  <div class="vert">大麻 · 煙 · 緑の葉 · 吸って吐いて</div>
   <div class="wrap">
-    <header>
-      <div class="logo"><svg viewBox="-50 -62 100 100" id="logoLeaf"></svg>
-        <div class="jp">ダウンロード<small>COPIA EL LINK · DESCARGA · ARRASTRA</small></div></div>
-      <div class="dot" id="dot" title="motor"></div>
-    </header>
+    <header><svg viewBox="-50 -62 100 100" id="logoLeaf"></svg><span class="jp">ダウンロード</span><div class="dot" id="dot" title="motor"></div></header>
 
-    <label class="field" id="field"><span class="ic">鎖</span><input id="url" placeholder="copia un link de youtube y aparece aquí solo" spellcheck="false" autocomplete="off"></label>
-    <button id="go"><div class="fill"></div><span id="goTxt">DESCARGAR</span><span class="jp" id="goJp">落とす</span></button>
+    <div class="linkrow">
+      <label class="field" id="field"><span class="ic">鎖</span><input id="url" placeholder="copia un link de youtube" spellcheck="false" autocomplete="off"></label>
+      <button id="go"><div class="fill"></div><span id="goTxt">DESCARGAR</span></button>
+    </div>
 
     <div class="card">
-      <div class="trk">
-        <button id="play" title="escuchar (espacio)">▶</button>
-        <div class="tinfo"><div id="title">— vacío —</div><div id="meta">copia un link y dale a descargar</div></div>
+      <div class="trk"><button id="play" title="escuchar (espacio)">▶</button><div id="title" class="empty">— vacío —</div></div>
+      <div class="read">
+        <div class="box"><div class="lb">BPM <i id="bpmMod"></i></div><div class="v" id="bpm">--</div><div class="s" id="bpm2">&nbsp;</div></div>
+        <div class="box"><div class="lb">NOTA <i id="keyMod"></i></div><div class="v" id="key">--</div><div class="s" id="key2">&nbsp;</div></div>
       </div>
       <canvas id="wave"></canvas>
-      <div class="hint" id="hint"><span>arrastra en la onda = trozo · doble clic = entero</span><span></span></div>
+      <div class="opts">
+        <div class="pitch" id="pitch"><button id="pDown">−</button><span>PITCH <b id="pVal">0</b></span><button id="pUp">+</button></div>
+        <button class="opt" data-k="reverse">REVERSE</button>
+        <button class="opt" data-k="fade">FADE</button>
+      </div>
       <div class="acts">
         <div id="drag" class="off"><svg viewBox="-50 -62 100 100" id="dragLeaf"></svg>ARRASTRA A FL</div>
-        <button id="save" class="off">⬇ GUARDAR</button>
+        <button id="save" class="off">⬇ WAV</button>
       </div>
     </div>
 
-    <footer>
-      <button id="folder">📂 CARPETA</button>
-      <button id="update">⟳ ACTUALIZAR MOTOR</button>
-      <span class="jp">草 · 大麻 · 煙</span>
-    </footer>
+    <footer><button id="folder">📂 CARPETA</button><button id="update">⟳ MOTOR</button><span class="jp">草 · 大麻 · 煙</span></footer>
   </div>
   <div id="toast"></div>
 </div></div>
@@ -122,8 +134,9 @@ footer .jp{margin-left:auto;font:400 10px var(--jp);letter-spacing:4px;color:#2c
 const $ = id => document.getElementById(id);
 const IS_PLUGIN = !!(window.__JUCE__ && window.__JUCE__.backend);
 const KEYS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const CAM_MIN = [5,12,7,2,9,4,11,6,1,8,3,10], CAM_MAJ = [8,3,10,5,12,7,2,9,4,11,6,1];
 
-function fit(){ const s = Math.min(innerWidth / 560, innerHeight / 440); $("app").style.transform = `scale(${s})`; }
+function fit(){ const s = Math.min(innerWidth / 400, innerHeight / 420); $("app").style.transform = `scale(${s})`; }
 addEventListener("resize", fit); fit();
 
 // ---------------------------------------------------------------- hoja de marihuana
@@ -139,62 +152,63 @@ function leafPath(){
   return parts.join("");
 }
 const LEAF = leafPath();
-$("logoLeaf").innerHTML = `<path d="${LEAF}" fill="currentColor"/>`;
-$("dragLeaf").innerHTML = `<path d="${LEAF}" fill="currentColor"/>`;
-// fondo: rejilla de hojas y kanji, muy oscuros
+$("logoLeaf").innerHTML = $("dragLeaf").innerHTML = `<path d="${LEAF}" fill="currentColor"/>`;
 (function(){
   const words = ["草","大麻","煙","葉","吸","緑","麻","夢","闇","煙草"];
   let g = `<defs><path id="lf" d="${LEAF}"/></defs>`, k = 0;
-  for (let y = 20; y < 620; y += 70) for (let x = 20 + (y / 70 % 2) * 45; x < 720; x += 90) {
+  for (let y = 16; y < 600; y += 56) for (let x = 16 + (y / 56 % 2) * 36; x < 560; x += 72) {
     k++;
-    if (k % 2) g += `<use href="#lf" transform="translate(${x} ${y}) rotate(${(k * 37) % 60 - 30}) scale(.26)" fill="#111"/>`;
-    else g += `<text x="${x}" y="${y}" font-size="${14 + (k % 3) * 4}" fill="#131313" font-family="Yu Gothic UI,Hiragino Sans,Meiryo,sans-serif" text-anchor="middle">${words[k % words.length]}</text>`;
+    if (k % 2) g += `<use href="#lf" transform="translate(${x} ${y}) rotate(${(k * 37) % 60 - 30}) scale(.2)" fill="#111"/>`;
+    else g += `<text x="${x}" y="${y}" font-size="${11 + (k % 3) * 3}" fill="#131313" font-family="Yu Gothic UI,Hiragino Sans,Meiryo,sans-serif" text-anchor="middle">${words[k % words.length]}</text>`;
   }
   $("bgfx").innerHTML = g;
 })();
 
 // ---------------------------------------------------------------- estado
 const S = { track: null, busy: false, playing: false, pos: 0 };
-let A = 0, B = 1;
+let A = 0, B = 1, semis = 0, reverse = false, fade = false;
+const rate = () => Math.pow(2, semis / 12);
 const fmtT = s => { s = Math.max(0, s); return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); };
-const keyStr = (pc, mn) => pc >= 0 && pc != null ? KEYS[pc % 12] + (mn ? " min" : " maj") : "--";
+const pcNow = () => S.track && S.track.keyPc >= 0 ? (((S.track.keyPc + semis) % 12) + 12) % 12 : -1;
+const bpmNow = () => S.track && S.track.bpm > 0 ? S.track.bpm * rate() : 0;
+const bpmStr = b => Math.abs(b - Math.round(b)) < .15 ? String(Math.round(b)) : b.toFixed(1);
 let toastT = 0;
 function toast(m){ const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); }
 
 function clipName(){
   const t = S.track; if (!t) return "sample";
-  const title = (t.title || "sample").replace(/[\\/:*?"<>|#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 48);
-  const k = t.keyPc >= 0 ? KEYS[t.keyPc] + (t.minor ? "m" : "") : "";
-  return `${title} - ${t.bpm > 0 ? Math.round(t.bpm) + "bpm " : ""}${k}`.trim();
+  const title = (t.title || "sample").replace(/[\\/:*?"<>|#]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 44);
+  const pc = pcNow(), b = bpmNow();
+  return `${title} - ${b ? Math.round(b) + "bpm " : ""}${pc >= 0 ? KEYS[pc] + (t.minor ? "m" : "") : ""}${reverse ? " rev" : ""}`.trim();
 }
-const params = () => ({ start: Math.min(A, B), end: Math.max(A, B), semis: 0, gain: 0, reverse: false, fadeIn: false, fadeOut: false, normalize: false, loop: false, name: clipName() });
+const params = () => ({ start: Math.min(A, B), end: Math.max(A, B), semis, gain: 0, reverse, fadeIn: fade, fadeOut: fade, normalize: false, loop: false, name: clipName() });
 
 // ---------------------------------------------------------------- onda
-const wave = $("wave"), w = wave.getContext("2d"), WW = 488 * 2, WH = 96 * 2;
+const wave = $("wave"), w = wave.getContext("2d"), WW = 336 * 2, WH = 76 * 2;
 wave.width = WW; wave.height = WH;
 function drawWave(){
   w.clearRect(0, 0, WW, WH);
   const t = S.track;
   if (!t || !t.peaks) { w.fillStyle = "#1c1c1c"; w.fillRect(0, WH / 2, WW, 2);
-    if (S.busy) { w.fillStyle = "#4a4a4a"; w.font = "22px " + getComputedStyle(document.body).fontFamily; w.textAlign = "center"; w.fillText("descargando…", WW / 2, WH / 2 - 16); }
+    if (S.busy) { w.fillStyle = "#4a4a4a"; w.font = "18px " + getComputedStyle(document.body).fontFamily; w.textAlign = "center"; w.fillText("descargando…", WW / 2, WH / 2 - 10); }
     return; }
   const pk = t.peaks, n = pk.length, a = Math.min(A, B), b = Math.max(A, B); let mx = 1e-4; for (const v of pk) mx = Math.max(mx, v);
-  const bw = WW / n, sc = (WH / 2 - 4) / mx;
-  for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = Math.max(1, pk[i] * sc); w.fillStyle = f >= a && f <= b ? "#eaeaea" : "#2b2b2b"; w.fillRect(i * bw, WH / 2 - h, Math.max(1, bw - .5), h * 2); }
+  const bw = WW / n, sc = (WH / 2 - 2) / mx;
+  for (let i = 0; i < n; i++) { const f = (i + .5) / n, h = Math.max(1, pk[i] * sc); w.fillStyle = f >= a && f <= b ? "#eaeaea" : "#2b2b2b"; w.fillRect(i * bw, WH / 2 - h, Math.max(1, bw - .4), h * 2); }
   if (a > 0 || b < 1) { w.fillStyle = "#fff"; for (const x of [a * WW, b * WW]) w.fillRect(x - 1, 0, 2, WH); }
-  if (S.playing) { w.fillStyle = "#7dff9e"; w.fillRect((a + S.pos * (b - a)) * WW - 1, 0, 3, WH); }
+  if (S.playing) { const f = reverse ? b - S.pos * (b - a) : a + S.pos * (b - a); w.fillStyle = "#7dff9e"; w.fillRect(f * WW - 1, 0, 3, WH); }
 }
 let drag = null;
 const wx = e => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
-wave.addEventListener("pointerdown", e => { if (!S.track) return; wave.setPointerCapture(e.pointerId); const x = wx(e), a = Math.min(A, B), b = Math.max(A, B), tol = 8 / wave.getBoundingClientRect().width;
+wave.addEventListener("pointerdown", e => { if (!S.track) return; wave.setPointerCapture(e.pointerId); const x = wx(e), a = Math.min(A, B), b = Math.max(A, B), tol = 7 / wave.getBoundingClientRect().width;
   drag = Math.abs(x - a) < tol && a > 0 ? { m: "a" } : Math.abs(x - b) < tol && b < 1 ? { m: "b" } : { m: "n", x }; if (drag.m === "n") { A = B = x; } });
 wave.addEventListener("pointermove", e => { if (!drag) return; const x = wx(e);
   if (drag.m === "a") { const b = Math.max(A, B); A = Math.min(x, b - .002); B = b; }
   else if (drag.m === "b") { const a = Math.min(A, B); A = a; B = Math.max(x, a + .002); }
   else { A = Math.min(drag.x, x); B = Math.max(drag.x, x); }
   refresh(); });
-wave.addEventListener("pointerup", () => { if (!drag) return; if (Math.abs(B - A) < .003) { A = Math.min(A, .995); B = 1; } drag = null; refresh(); if (S.playing) play(); saveState(); });
-wave.addEventListener("dblclick", () => { A = 0; B = 1; refresh(); if (S.playing) play(); saveState(); });
+wave.addEventListener("pointerup", () => { if (!drag) return; if (Math.abs(B - A) < .003) { A = Math.min(A, .995); B = 1; } drag = null; changed(true); });
+wave.addEventListener("dblclick", () => { A = 0; B = 1; changed(true); });
 
 // ---------------------------------------------------------------- pintar
 function refresh(){
@@ -202,31 +216,43 @@ function refresh(){
   $("play").classList.toggle("on", S.playing); $("play").textContent = S.playing ? "■" : "▶";
   $("drag").classList.toggle("off", !t); $("save").classList.toggle("off", !t);
   $("go").disabled = S.busy;
+  $("pVal").textContent = (semis > 0 ? "+" : "") + semis; $("pitch").classList.toggle("on", semis !== 0);
+  document.querySelectorAll(".opt").forEach(b => b.classList.toggle("on", b.dataset.k === "reverse" ? reverse : fade));
+  const mod = semis !== 0 ? `${semis > 0 ? "+" : ""}${semis} st` : "";
+  $("bpmMod").textContent = mod; $("keyMod").textContent = mod;
   if (t) {
-    $("title").textContent = t.title || "sin título";
-    $("meta").innerHTML = `${fmtT(t.dur || 0)} · <b>${t.bpm > 0 ? (Math.abs(t.bpm - Math.round(t.bpm)) < .15 ? Math.round(t.bpm) : t.bpm.toFixed(1)) : "--"} BPM</b> · <b>${keyStr(t.keyPc, t.minor)}</b>${t.fromDisk ? " · ya lo tenías" : ""}`;
-    const a = Math.min(A, B), b = Math.max(A, B), d = t.dur || 0;
-    $("hint").children[1].innerHTML = a > 0 || b < 1 ? `trozo <b>${fmtT(a * d)} → ${fmtT(b * d)}</b>` : `<b>tema entero</b>`;
+    $("title").textContent = t.title || "sin título"; $("title").classList.remove("empty");
+    const b = bpmNow(), pc = pcNow();
+    $("bpm").innerHTML = b ? bpmStr(b) : "--";
+    const a = Math.min(A, B), e = Math.max(A, B), d = t.dur || 0;
+    $("bpm2").textContent = b ? `mitad ${bpmStr(b / 2)} · doble ${bpmStr(b * 2)}` : "";
+    $("key").textContent = pc >= 0 ? KEYS[pc] + (t.minor ? " min" : " maj") : "--";
+    $("key2").textContent = pc >= 0 ? `camelot ${(t.minor ? CAM_MIN : CAM_MAJ)[pc]}${t.minor ? "A" : "B"} · ${a > 0 || e < 1 ? fmtT(a * d) + "→" + fmtT(e * d) : fmtT(d)}` : "";
   }
   drawWave();
 }
+function changed(replay){ refresh(); if (replay && S.playing) play(); saveState(); }
 
 // ---------------------------------------------------------------- acciones
 function play(){ if (!S.track) return; BK.emit("play", params()); S.playing = true; S.pos = 0; refresh(); }
 function stop(){ BK.emit("stop", {}); S.playing = false; refresh(); }
 $("play").onclick = () => S.playing ? stop() : play();
+$("pDown").onclick = () => { semis = Math.max(-12, semis - 1); changed(true); };
+$("pUp").onclick = () => { semis = Math.min(12, semis + 1); changed(true); };
+$("pitch").querySelector("span").ondblclick = () => { semis = 0; changed(true); };
+document.querySelectorAll(".opt").forEach(b => b.onclick = () => { if (b.dataset.k === "reverse") reverse = !reverse; else fade = !fade; changed(true); });
 
 function go(){
   if (S.busy) return;
   const u = $("url").value.trim();
-  if (!u) { BK.emit("paste", { andGo: true }); return; }   // sin link escrito: coge el del portapapeles
-  stop(); BK.emit("grind", { url: u }); setBusy("grind", -1, "CONECTANDO…");
+  if (!u) { BK.emit("paste", { andGo: true }); return; }
+  stop(); BK.emit("grind", { url: u }); setBusy("grind", -1, "…");
 }
 $("go").onclick = go;
 $("url").addEventListener("keydown", e => { if (e.key === "Enter") go(); e.stopPropagation(); });
 $("drag").addEventListener("pointerdown", e => { if (S.track && e.button === 0) BK.emit("drag", params()); });
 $("save").onclick = () => { if (S.track) BK.emit("save", params()); };
-$("folder").onclick = () => BK.emit("reveal", { what: "cogollos" });
+$("folder").onclick = () => BK.emit("reveal", { what: "samples" });
 $("update").onclick = () => BK.emit("update", {});
 addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); S.playing ? stop() : play(); } });
 
@@ -235,29 +261,30 @@ function setBusy(phase, pct, text){
   const g = $("go");
   g.classList.toggle("indet", S.busy && !(pct >= 0));
   g.querySelector(".fill").style.width = S.busy && pct >= 0 ? pct + "%" : "0";
-  $("goTxt").textContent = S.busy ? text : "DESCARGAR";
-  $("goJp").textContent = S.busy ? "煙…" : "落とす";
+  $("goTxt").textContent = S.busy ? (pct >= 0 ? Math.round(pct) + "%" : "煙…") : "DESCARGAR";
+  if (S.busy && text && text.length > 4) toast(text);
   refresh();
 }
 function setUrl(s, flash){ $("url").value = s; if (flash) { const f = $("field"); f.classList.remove("fresh"); void f.offsetWidth; f.classList.add("fresh"); } saveState(); }
 
-// ---------------------------------------------------------------- guardar estado en el proyecto
+// ---------------------------------------------------------------- estado en el proyecto
 let lastJ = "", stT = 0, pending = null;
-function saveState(){ clearTimeout(stT); stT = setTimeout(() => { const j = JSON.stringify({ A, B, id: S.track ? S.track.id : "", url: $("url").value }); if (j !== lastJ) { lastJ = j; BK.emit("state", { json: j }); } }, 400); }
+function saveState(){ clearTimeout(stT); stT = setTimeout(() => { const j = JSON.stringify({ A, B, semis, reverse, fade, id: S.track ? S.track.id : "", url: $("url").value }); if (j !== lastJ) { lastJ = j; BK.emit("state", { json: j }); } }, 400); }
+function applyPending(){ if (!pending) return; ({ A = 0, B = 1, semis = 0, reverse = false, fade = false } = pending); pending = null; }
 
-// ---------------------------------------------------------------- puente con el plugin (o simulación en el navegador)
+// ---------------------------------------------------------------- puente (plugin o simulación)
 const BK = { emit(){}, on(){} };
 if (IS_PLUGIN) { const J = window.__JUCE__.backend; BK.emit = (n, v) => J.emitEvent(n, v || {}); BK.on = (n, f) => J.addEventListener(n, f); }
 else {
   const H = {}; BK.on = (n, f) => H[n] = f; const fire = (n, v) => H[n] && H[n](v); let pt = 0, pos = 0;
-  const peaks = Array.from({ length: 700 }, (_, i) => +(Math.min(1, ((i % 20) < 3 ? 1 : .35 + .25 * Math.sin(i * .7)) * (.55 + .45 * Math.abs(Math.sin(i / 80))))).toFixed(3));
-  setTimeout(() => fire("clip", "https://www.youtube.com/watch?v=BBd_kXpqvVM"), 1200);
+  const peaks = Array.from({ length: 500 }, (_, i) => +(Math.min(1, ((i % 16) < 2 ? 1 : .35 + .25 * Math.sin(i * .7)) * (.55 + .45 * Math.abs(Math.sin(i / 60))))).toFixed(3));
+  setTimeout(() => fire("clip", "https://www.youtube.com/watch?v=BBd_kXpqvVM"), 1000);
   BK.emit = (n, v) => {
     if (n === "paste") fire("pasted", { text: "https://www.youtube.com/watch?v=BBd_kXpqvVM", andGo: v.andGo });
-    else if (n === "grind") { let p = 0; const iv = setInterval(() => { p += 8 + Math.random() * 10; if (p < 100) fire("busy", { phase: "grind", pct: p, text: "DESCARGANDO " + Math.round(p) + "%" });
+    else if (n === "grind") { let p = 0; const iv = setInterval(() => { p += 9 + Math.random() * 10; if (p < 100) fire("busy", { phase: "grind", pct: p, text: "DESCARGANDO " + Math.round(p) + "%" });
       else { clearInterval(iv); fire("busy", { phase: "analyse", pct: -1, text: "SACANDO BPM Y TONO…" }); setTimeout(() => { fire("busy", { phase: "idle" });
-        fire("track", { id: "BBd_kXpqvVM", title: "zukenee type beat x swapa type beat - 0740", dur: 111, bpm: 157.07, keyPc: 8, minor: true, peaks }); }, 800); } }, 150); }
-    else if (n === "play") { pos = 0; clearInterval(pt); const len = (v.end - v.start) * 111; pt = setInterval(() => { pos += .05 / len; if (pos >= 1) { clearInterval(pt); fire("viz", { playing: false, pos: 0 }); } else fire("viz", { playing: true, pos }); }, 50); }
+        fire("track", { id: "BBd_kXpqvVM", title: "zukenee type beat x swapa type beat - 0740", dur: 111, bpm: 157.07, keyPc: 8, minor: true, peaks }); }, 700); } }, 150); }
+    else if (n === "play") { pos = 0; clearInterval(pt); const len = (v.end - v.start) * 111 / Math.pow(2, v.semis / 12); pt = setInterval(() => { pos += .05 / len; if (pos >= 1) { clearInterval(pt); fire("viz", { playing: false }); } else fire("viz", { playing: true, pos }); }, 50); }
     else if (n === "stop") { clearInterval(pt); fire("viz", { playing: false }); }
     else if (n === "drag" || n === "save") fire("toast", "GUARDADO: " + v.name + ".wav");
     else if (n === "update") fire("toast", "MOTOR AL DÍA (simulado)");
@@ -272,12 +299,12 @@ BK.on("engine", o => $("dot").classList.toggle("ok", !!o.ready));
 BK.on("clip", s => { if (!S.busy && s && s !== $("url").value) { setUrl(s, true); toast("LINK COPIADO 🌿 DALE A DESCARGAR"); } });
 BK.on("pasted", o => { const s = o && o.text || ""; if (!s.startsWith("http")) return toast("COPIA PRIMERO UN LINK"); setUrl(s, true); if (o.andGo) go(); });
 BK.on("track", t => { const same = S.track && S.track.id === t.id; S.track = t;
-  if (pending && pending.id === t.id) { A = pending.A; B = pending.B; pending = null; } else if (!same) { A = 0; B = 1; }
+  if (pending && pending.id === t.id) applyPending(); else if (!same) { A = 0; B = 1; semis = 0; reverse = false; fade = false; }
   setBusy("idle"); refresh(); saveState();
-  if (!same) toast((t.fromDisk ? "YA LO TENÍAS 🌿 " : "LISTO 🌿 ") + (t.bpm > 0 ? Math.round(t.bpm) + " BPM · " : "") + keyStr(t.keyPc, t.minor)); });
+  if (!same) toast((t.fromDisk ? "YA LO TENÍAS 🌿 " : "LISTO 🌿 ") + (t.bpm > 0 ? Math.round(t.bpm) + " BPM · " : "") + (t.keyPc >= 0 ? KEYS[t.keyPc] + (t.minor ? " min" : " maj") : "")); });
 BK.on("viz", v => { const was = S.playing; S.playing = !!v.playing; S.pos = v.pos || 0; if (was !== S.playing) refresh(); else if (S.playing) drawWave(); });
 BK.on("state", o => { try { const s = JSON.parse(o.json || "{}"); lastJ = o.json; if (s.url && !$("url").value) $("url").value = s.url;
-  if (S.track && S.track.id === s.id) { A = s.A; B = s.B; refresh(); } else pending = s; } catch (e) {} });
+  pending = s; if (S.track && S.track.id === s.id) { applyPending(); refresh(); } } catch (e) {} });
 
 refresh();
 BK.emit("ready", {});

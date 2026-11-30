@@ -17,7 +17,8 @@ MAC (FL Studio, Ableton...)
 CÓMO SE USA
 1. Copia un link de YouTube (en el navegador, Ctrl+C). Aparece solo en la caja del plugin.
 2. DESCARGAR.  (La primera vez baja su motor, unos 70 MB, tarda un minuto. Luego ya no.)
-3. Sale la onda con el BPM y el tono. Si quieres solo un trozo, arrástralo en la onda.
+3. Sale el BPM y la nota en grande. Si quieres solo un trozo, arrástralo en la onda.
+   PITCH − + (semitonos, el BPM y la nota se recalculan), REVERSE y FADE.
 4. Arrastra "ARRASTRA A FL" a la playlist. O ⬇ GUARDAR.
    ▶ o ESPACIO para escucharlo antes.
 

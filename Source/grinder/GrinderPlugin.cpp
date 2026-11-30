@@ -794,9 +794,9 @@ public:
         web = std::make_unique<WBC> (opts);
         addAndMakeVisible (*web);
         setResizable (true, true);
-        setResizeLimits (420, 330, 1400, 1100);
-        if (auto* c = getConstrainer()) c->setFixedAspectRatio (560.0 / 440.0);
-        setSize (560, 440);
+        setResizeLimits (300, 315, 1000, 1050);
+        if (auto* c = getConstrainer()) c->setFixedAspectRatio (400.0 / 420.0);
+        setSize (400, 420);
         web->goToURL (WBC::getResourceProviderRoot());
         startTimerHz (20);
     }
